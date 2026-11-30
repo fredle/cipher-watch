@@ -1,6 +1,6 @@
 [package]
 name = "cipher_watch"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "See which apps on your PC still use encryption that RSA-breaking attacks could read."
 repository = "https://github.com/fredle/cipher-watch"
