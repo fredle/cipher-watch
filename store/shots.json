@@ -1,0 +1,9 @@
+{
+  "accent": "#4A3BA6",
+  "scenes": [
+    { "name": "1-overview", "title": "See which apps are exposed", "body": "One sentence and a three-part bar first, then every app on your PC with a plain verdict." },
+    { "name": "2-app-detail", "title": "Plain reasons for every verdict", "body": "Open an app to see each connection, why it got its verdict and what you can do about it." },
+    { "name": "3-endpoints", "title": "Check every site an app uses", "body": "Switch to sites and servers and filter to exposed only to see exactly where older encryption is still in use." },
+    { "name": "4-history", "title": "Pro: history, alerts and reports", "body": "Pro keeps history between sessions, flags new exposed connections and exports a report." }
+  ]
+}

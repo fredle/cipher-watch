@@ -1,0 +1,16 @@
+[package]
+name = "cipher_watch_engine"
+version = "0.1.0"
+edition = "2024"
+description = "Portable handshake parser and classifier behind Cipher Watch: TLS, QUIC and SSH key-exchange verdicts from raw packets or flow bytes."
+publish = false
+
+[dependencies]
+# QUIC Initial packets: AES-128-GCM payload protection, AES-128-ECB header
+# protection and HKDF-SHA256 key derivation (RFC 9001 section 5). Pure Rust.
+aes = "0.9"
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "alloc"] }
+hkdf = "0.13"
+sha2 = { version = "0.11", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

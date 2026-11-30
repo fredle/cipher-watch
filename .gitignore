@@ -1,0 +1,9 @@
+target/
+Releases/
+trustedsigning/
+store-package.json
+node_modules/
+dist/
+*.db
+*.db-wal
+*.db-shm

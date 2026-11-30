@@ -1,0 +1,52 @@
+[package]
+name = "cipher_watch"
+version = "0.1.0"
+edition = "2024"
+description = "See which apps on your PC still use encryption that RSA-breaking attacks could read."
+repository = "https://github.com/fredle/cipher-watch"
+
+[dependencies]
+eframe = { version = "0.36.2", default-features = false, features = ["glow", "default_fonts", "accesskit"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+velopack = "1.2"
+# Portable detection engine (TLS/QUIC/SSH parsing, verdicts, probe, store).
+# Its own crate so it builds and tests on any OS without eframe:
+# `cd engine && cargo test`.
+cipher_watch_engine = { path = "engine" }
+
+# Development on Linux only (demo mode and screenshot mode under X11/Xvfb).
+# Windows builds are unaffected: eframe uses its Windows backend there.
+[target.'cfg(not(windows))'.dependencies]
+eframe = { version = "0.36.2", default-features = false, features = ["x11"] }
+
+# Live capture (src/capture/windows.rs): raw sockets, owner tables, process
+# names and icons, elevation. Already in the lock file via other crates.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_IO",
+    "Win32_System_Registry",
+    "Win32_System_Services",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[build-dependencies]
+winresource = "0.1.31"

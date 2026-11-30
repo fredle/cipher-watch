@@ -1,0 +1,124 @@
+# Cipher Watch privacy policy
+
+Last updated: [TO DECIDE: date of first publication]
+
+Cipher Watch is published by FBL Consulting Ltd ("I", "the publisher").
+This page is written to be hosted as the privacy policy URL the Microsoft
+Store asks for. [TO DECIDE: final hosting URL, for example this file on the
+app's GitHub repository.]
+
+In short: Cipher Watch looks at your PC's own network connections, keeps the
+results on your PC, and sends nothing about you anywhere. It has no account
+and no telemetry. The only server of the publisher's is the licence server
+that issues Pro keys to people who buy one (see "Buying Pro" below).
+
+## What the app reads
+
+When you click **Start watching**, the app reads the opening handshake of the
+network connections made by your PC. These are the first messages of TLS
+(used by websites and many apps), QUIC and SSH, in which the two sides agree
+how to set up encryption. From each handshake it takes only the facts needed
+for a verdict:
+
+- which application made the connection (found through Windows' own
+  connection tables),
+- the server's name and address and the port,
+- the protocol and version, the key exchange and cipher suite chosen,
+- the type and size of the server's identity key, when it can be seen.
+
+It does not decrypt anything, does not keep the contents of packets, does not
+read your files or passwords, does not block or change any connection, and
+does not look inside VPN or other tunnels.
+
+## What is stored, and where
+
+Everything is stored on your PC in `%LOCALAPPDATA%\CipherWatch`:
+
+- your settings (for example the update preference, and whether the
+  certificate probe is on),
+- your Pro licence key, if you enter one,
+- with Pro, a history of findings: application name, server name and
+  address, protocol, key exchange, verdict and when it was seen.
+
+The free live view keeps its results in memory for the current session.
+None of this is sent to the publisher or to anyone else.
+
+## Network calls the app makes itself
+
+There are exactly two kinds.
+
+1. **Update check.** When "Automatically update" is on, about once a day the
+   app asks GitHub Releases (github.com) whether a newer version exists, and
+   downloads it if so. The request contains no information about you or your
+   connections. GitHub may log your IP address as with any web request; see
+   GitHub's own privacy statement. You can turn this off in the app.
+2. **Certificate probe (optional).** For some connections the server's
+   certificate is encrypted and cannot be read passively. The probe opens a
+   second connection from your PC to a server your PC has already contacted,
+   and reads the server's public certificate type. To that server it looks
+   like another connection from your IP address, naming the same site your PC
+   already asked for. Nothing about you, your other connections or your
+   findings is sent. Probes are cached and rate limited, and you can switch
+   the probe off in the app. [TO DECIDE: whether the probe is on or off by
+   default; update this paragraph to match.]
+
+The app makes no other network calls.
+
+## Licence key
+
+Pro is unlocked with a licence key you buy outside the Microsoft Store. The
+app checks the key on your PC by verifying a digital signature. This check is
+offline: it does not contact any server, and nothing is sent when you enter or
+use a key.
+
+## Buying Pro
+
+"Buy Pro" opens a checkout run by Stripe in your browser. Stripe collects
+your payment details, email address and name under its own privacy policy
+(stripe.com/privacy); the publisher never sees your card details. When the
+payment succeeds, Stripe tells the publisher's licence server
+(cipherwatch.leatham.net), which makes your key and keeps a record of: your
+email address, the name you gave at checkout, the Stripe checkout reference,
+the key and when it was issued. Your name is also written inside the key, so
+the app can show who it is licensed to. The record is kept so a lost key can
+be sent again and for the publisher's accounting obligations, and is not
+used for marketing or shared with anyone else. To have it deleted, contact
+the publisher; records needed for tax purposes are kept as long as the law
+requires.
+
+## Administrator rights
+
+Windows allows packet capture only with administrator rights. The app starts
+without them and asks Windows for them only when you click Start watching.
+It installs no driver and no Windows service.
+
+## What is not done
+
+No telemetry, no analytics, no advertising, no accounts, no tracking, no
+selling or sharing of data, and no upload of anything the app sees.
+
+## Deleting your data
+
+- Clear history: [TO DECIDE: name of the clear-history control in the Pro
+  screen; confirm it exists].
+- Remove everything: uninstall the app, then delete the folder
+  `%LOCALAPPDATA%\CipherWatch`.
+- Removing the licence key: delete it in the app, or delete the folder above.
+
+Because nothing is sent to the publisher, there is no copy of your data held
+by the publisher to delete.
+
+## Children
+
+The app is not directed at children and collects no personal information
+from anyone.
+
+## Changes
+
+If this policy changes, the new version will be published at the same
+address with a new date at the top.
+
+## Contact
+
+[TO DECIDE: contact email]
+Issues and questions: https://github.com/fredle/cipher-watch/issues
