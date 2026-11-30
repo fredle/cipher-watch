@@ -54,9 +54,9 @@ jobs:
         run: |
           @'
           {
-            "Endpoint": "__SIGNING_ENDPOINT__",
-            "CodeSigningAccountName": "__SIGNING_ACCOUNT__",
-            "CertificateProfileName": "__SIGNING_PROFILE__"
+            "Endpoint": "https://weu.codesigning.azure.net/",
+            "CodeSigningAccountName": "leatham-signing-account",
+            "CertificateProfileName": "cert-profile"
           }
           '@ | Set-Content -Path trustedsigning\metadata.json -Encoding utf8
 
@@ -118,14 +118,14 @@ jobs:
           $setup = Get-ChildItem "Releases" -Filter "*Setup.exe" | Select-Object -First 1 -ExpandProperty FullName
           if (-not $setup) { throw "no *Setup.exe found under Releases\" }
           az storage blob upload `
-            --account-name __STORAGE_ACCOUNT__ `
+            --account-name leathamdl `
             --container-name cipher-watch `
             --name "$version/CipherWatchSetup.exe" `
             --file "$setup" `
             --auth-mode login `
             --overwrite true
           if ($LASTEXITCODE -ne 0) { throw "blob upload failed with exit code $LASTEXITCODE" }
-          "Package URL: https://__STORAGE_ACCOUNT__.blob.core.windows.net/cipher-watch/$version/CipherWatchSetup.exe" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "Package URL: https://leathamdl.blob.core.windows.net/cipher-watch/$version/CipherWatchSetup.exe" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
 
       # Skipped until `factory store <slug> <product-guid>` sets
       # STORE_PRODUCT_ID - i.e. until the first Store submission has been
@@ -148,7 +148,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed with exit code $LASTEXITCODE" }
 
           $version = $env:GITHUB_REF_NAME -replace '^v',''
-          $url = "https://__STORAGE_ACCOUNT__.blob.core.windows.net/cipher-watch/$version/CipherWatchSetup.exe"
+          $url = "https://leathamdl.blob.core.windows.net/cipher-watch/$version/CipherWatchSetup.exe"
 
           $raw = msstore submission get $env:STORE_PRODUCT_ID
           if ($LASTEXITCODE -ne 0) { throw "msstore submission get failed with exit code $LASTEXITCODE" }
