@@ -326,8 +326,27 @@ impl App {
                 let text = "Keep watching in the notification area when closed";
                 let (pro, changed_tray) = pro_check(ui, &mut self.settings.run_in_tray, text, tray_ok, p);
                 open_pro |= pro;
-                if changed || changed_tray {
+                let text = "Start with Windows, in the notification area";
+                let (pro, changed_start) = pro_check(ui, &mut self.settings.start_with_windows, text, tray_ok, p);
+                open_pro |= pro;
+                // Starting with Windows means starting in the tray.
+                if changed_tray && !self.settings.run_in_tray {
+                    self.settings.start_with_windows = false;
+                }
+                if changed_start && self.settings.start_with_windows {
+                    self.settings.run_in_tray = true;
+                }
+                if changed || changed_tray || changed_start {
                     self.save();
+                }
+                if changed_tray || changed_start {
+                    let ctx = ui.ctx().clone();
+                    self.sync_tray(&ctx);
+                    if let Err(sentence) = self.sync_autostart() {
+                        self.settings.start_with_windows = false;
+                        self.save();
+                        self.toast = Some(super::Toast { kind: super::ToastKind::Problem, text: sentence });
+                    }
                 }
 
                 let ui = &mut cols[1];

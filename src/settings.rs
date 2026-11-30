@@ -23,6 +23,10 @@ pub struct Settings {
     /// Pro: keep watching from the notification area when the window closes.
     #[serde(default)]
     pub run_in_tray: bool,
+    /// Pro: open in the notification area when signing in to Windows
+    /// (needs `run_in_tray`). Kept in step with the user's Run key.
+    #[serde(default)]
+    pub start_with_windows: bool,
     /// The list shown last: false = apps, true = sites and servers.
     #[serde(default)]
     pub show_endpoints: bool,
@@ -49,6 +53,7 @@ impl Default for Settings {
             probe_certificates: true,
             alerts: true,
             run_in_tray: false,
+            start_with_windows: false,
             show_endpoints: false,
             exposed_only: false,
             show_history: false,
@@ -97,6 +102,7 @@ mod tests {
             probe_certificates: false,
             alerts: false,
             run_in_tray: true,
+            start_with_windows: true,
             show_endpoints: true,
             exposed_only: true,
             show_history: true,
@@ -115,7 +121,7 @@ mod tests {
         assert_eq!(s.last_update_check, 7);
         assert!(s.probe_certificates, "probe defaults to on");
         assert!(s.alerts);
-        assert!(!s.run_in_tray && !s.exposed_only && !s.has_watched);
+        assert!(!s.run_in_tray && !s.start_with_windows && !s.exposed_only && !s.has_watched);
         assert_eq!(parse("{}"), Some(Settings::default()));
         assert_eq!(parse("not json"), None);
     }

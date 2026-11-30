@@ -9,6 +9,7 @@
 
 mod app;
 mod capture;
+mod desktop;
 mod export;
 mod licence;
 mod settings;

@@ -17,7 +17,10 @@ mod scenes;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
+use std::time::Instant;
 
 use cipher_watch_engine::classify::apply_auth;
 use cipher_watch_engine::model::{AuthKey, Finding, FindingUpdate, Verdict, unix_ms};
@@ -25,6 +28,7 @@ use cipher_watch_engine::store::{AppId, HISTORY_FILE, Scope, Store};
 use eframe::egui;
 
 use crate::capture::{self, CaptureState, Event, SourceKind, StartError};
+use crate::desktop::{self, TrayCommand};
 use crate::licence::{self, Feature, Tier};
 use crate::shots::Shots;
 use crate::theme;
@@ -49,20 +53,36 @@ const MAX_PROBE_PENDING: usize = 4_096;
 
 /// The app's own icon for the title bar and taskbar, drawn by
 /// `assets/make-icon.ps1`. Without it the window shows egui's logo.
+const ICON_RGBA: &[u8] = include_bytes!("../assets/icon-64.rgba");
+
 fn window_icon() -> egui::IconData {
     egui::IconData {
-        rgba: include_bytes!("../assets/icon-64.rgba").to_vec(),
+        rgba: ICON_RGBA.to_vec(),
         width: 64,
         height: 64,
     }
 }
 
 pub fn run(args: Vec<String>) -> eframe::Result<()> {
+    let shots = args.iter().any(|a| a == "--shots");
+    // One Cipher Watch per sign-in: a second launch shows the first one's
+    // window (it may be hidden in the tray) and ends here. The elevated copy
+    // started by "Start watching" waits for the copy that launched it.
+    let instance = if shots {
+        None
+    } else {
+        match desktop::Instance::acquire(args.iter().any(|a| a == "--watch")) {
+            Some(instance) => Some(instance),
+            None => return Ok(()),
+        }
+    };
+    let hidden = !shots && args.iter().any(|a| a == desktop::BACKGROUND_ARG) && tray_wanted_at_start();
     let viewport = egui::ViewportBuilder::default()
         .with_title("Cipher Watch")
         .with_inner_size([WIDTH, HEIGHT])
         .with_min_inner_size([MIN_WIDTH, MIN_HEIGHT])
-        .with_icon(window_icon());
+        .with_icon(window_icon())
+        .with_visible(!hidden);
     let options = eframe::NativeOptions {
         viewport,
         ..Default::default()
@@ -70,8 +90,15 @@ pub fn run(args: Vec<String>) -> eframe::Result<()> {
     eframe::run_native(
         "Cipher Watch",
         options,
-        Box::new(move |cc| Ok(Box::new(App::new(&args, &cc.egui_ctx)))),
+        Box::new(move |cc| Ok(Box::new(App::new(&args, &cc.egui_ctx, instance, hidden)))),
     )
+}
+
+/// Whether the app may start hidden in the tray: Pro with the tray option
+/// on. Otherwise a `--background` start shows the window as usual.
+fn tray_wanted_at_start() -> bool {
+    let tier = licence::state(licence::load().as_deref(), licence::now_unix()).tier();
+    crate::settings::load().run_in_tray && licence::allows(tier, Feature::BackgroundTray)
 }
 
 /// Where watching stands, for the header and the designed states.
@@ -145,7 +172,9 @@ pub struct App {
     dirty: bool,
     last_build: f64,
     history_dirty: bool,
-    last_save: f64,
+    /// When history was last saved; wall clock, because egui's time stands
+    /// still while the window is hidden.
+    save_clock: Instant,
     /// egui time of the newest connection, for the live indicator.
     last_event: f64,
 
@@ -170,6 +199,20 @@ pub struct App {
     licence: licence::State,
     licence_text: String,
     licence_error: Option<String>,
+
+    // The notification area (Pro).
+    tray: Option<desktop::Tray>,
+    instance: Option<desktop::Instance>,
+    /// Another launch asked this copy to show its window.
+    show_requested: Arc<AtomicBool>,
+    /// The window is hidden in the tray.
+    hidden: bool,
+    /// Closing for real (Quit, or handing over to the elevated copy), not
+    /// hiding to the tray.
+    quitting: bool,
+    told_about_tray: bool,
+    /// The licence changed: create or remove the tray on the next tick.
+    wants_tray_sync: bool,
 }
 
 /// Tells live capture whether to run certificate probes.
@@ -189,7 +232,7 @@ fn history_path() -> PathBuf {
 }
 
 impl App {
-    fn new(args: &[String], ctx: &egui::Context) -> Self {
+    fn new(args: &[String], ctx: &egui::Context, instance: Option<desktop::Instance>, hidden: bool) -> Self {
         theme::apply(ctx);
         theme::install_fonts(ctx);
         // For checking both looks without changing Windows' setting.
@@ -219,7 +262,7 @@ impl App {
             dirty: false,
             last_build: f64::NEG_INFINITY,
             history_dirty: false,
-            last_save: 0.0,
+            save_clock: Instant::now(),
             last_event: f64::NEG_INFINITY,
             snap: view::snapshot(&Store::new(), Scope::Session),
             motion: Motion::default(),
@@ -238,6 +281,13 @@ impl App {
             licence: licence::state(stored_key.as_deref(), licence::now_unix()),
             licence_text: String::new(),
             licence_error: None,
+            tray: None,
+            instance,
+            show_requested: Arc::new(AtomicBool::new(false)),
+            hidden,
+            quitting: false,
+            told_about_tray: false,
+            wants_tray_sync: false,
         };
         if app.shots.is_some() {
             // Screenshots show the app as a new user first sees it, settled
@@ -265,6 +315,16 @@ impl App {
             app.version = env!("CARGO_PKG_VERSION").to_owned();
             app.licence = licence::State::Free;
             return app;
+        }
+        if let Some(instance) = &app.instance {
+            instance.on_show_request(ctx.clone(), app.show_requested.clone());
+        }
+        app.sync_tray(ctx);
+        let _ = app.sync_autostart();
+        if app.hidden {
+            // eframe shows a new window after its first frame whatever the
+            // builder said; ask again so a --background start stays hidden.
+            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
         }
         apply_probe_setting(app.settings.probe_certificates);
         app.kind = if app.settings.show_endpoints { ListKind::Endpoints } else { ListKind::Apps };
@@ -329,8 +389,11 @@ impl App {
                 // thread and keep the window responsive meanwhile.
                 let (tx, rx) = channel();
                 let wake = ctx.clone();
+                // From the tray, the elevated copy starts in the tray too.
+                let args: Vec<&'static str> =
+                    if self.hidden { vec!["--watch", desktop::BACKGROUND_ARG] } else { vec!["--watch"] };
                 std::thread::spawn(move || {
-                    let _ = tx.send(capture::relaunch_elevated(&["--watch"]));
+                    let _ = tx.send(capture::relaunch_elevated(&args));
                     wake.request_repaint();
                 });
                 self.elevation = Some(rx);
@@ -348,6 +411,7 @@ impl App {
         match rx.try_recv() {
             Ok(Ok(())) => {
                 self.elevation = None;
+                self.quitting = true;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
             Ok(Err(sentence)) => {
@@ -475,8 +539,14 @@ impl App {
             text: format!("{} just made an exposed connection to {site}.", id.name),
         });
         let focused = ctx.input(|i| i.viewport().focused).unwrap_or(true);
-        if !focused && self.shots.is_none() {
-            ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
+        if (self.hidden || !focused) && self.shots.is_none() {
+            if let Some(tray) = &self.tray {
+                tray.notify("Exposed connection", &format!("{} just made an exposed connection to {site}.", id.name));
+            } else {
+                ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(
+                    egui::UserAttentionType::Informational,
+                ));
+            }
         }
     }
 
@@ -554,11 +624,11 @@ impl App {
         }
     }
 
-    fn save_history(&mut self, now: f64) {
+    fn save_history(&mut self) {
         if self.shots.is_none() && self.history_dirty && self.allows(Feature::History) {
             let _ = self.store.save(&history_path());
             self.history_dirty = false;
-            self.last_save = now;
+            self.save_clock = Instant::now();
         }
     }
 
@@ -606,6 +676,7 @@ impl App {
                     // History starts from now on; load anything saved before.
                     let _ = self.store.load(&history_path());
                     self.dirty = true;
+                    self.wants_tray_sync = true;
                 }
                 Err(e) => self.licence_error = Some(format!("The key is valid but could not be saved: {e}.")),
             },
@@ -619,15 +690,111 @@ impl App {
         self.settings.show_history = false;
         self.save();
         self.dirty = true;
+        self.wants_tray_sync = true;
+    }
+
+    // ------------------------------------------------------------ tray
+
+    fn tray_on(&self) -> bool {
+        self.shots.is_none() && self.settings.run_in_tray && self.allows(Feature::BackgroundTray)
+    }
+
+    /// Adds or removes the tray icon to match the setting and licence.
+    fn sync_tray(&mut self, ctx: &egui::Context) {
+        if self.tray_on() {
+            if self.tray.is_none() {
+                self.tray = desktop::Tray::new(ctx.clone(), ICON_RGBA);
+            }
+        } else {
+            self.tray = None;
+        }
+        if self.hidden && self.tray.is_none() {
+            // Never leave a hidden window with no way back to it.
+            self.show_window(ctx);
+        }
+    }
+
+    /// Adds or removes "Start with Windows" to match the setting and licence.
+    fn sync_autostart(&self) -> Result<(), String> {
+        if self.shots.is_some() {
+            return Ok(());
+        }
+        desktop::autostart::set(self.tray_on() && self.settings.start_with_windows)
+    }
+
+    fn hide_window(&mut self, ctx: &egui::Context) {
+        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+        self.hidden = true;
+        if !self.told_about_tray
+            && let Some(tray) = &self.tray
+        {
+            tray.notify(
+                "Cipher Watch is still running",
+                "It carries on from the notification area. Right-click its icon to quit.",
+            );
+            self.told_about_tray = true;
+        }
+    }
+
+    fn show_window(&mut self, ctx: &egui::Context) {
+        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        self.hidden = false;
+        self.dirty = true;
+        ctx.request_repaint();
+    }
+
+    fn quit(&mut self, ctx: &egui::Context) {
+        self.quitting = true;
+        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        ctx.request_repaint();
+    }
+
+    /// Show requests from other launches, tray clicks and menu choices, and
+    /// the tray's tooltip.
+    fn tray_tick(&mut self, ctx: &egui::Context) {
+        if self.wants_tray_sync {
+            self.wants_tray_sync = false;
+            self.sync_tray(ctx);
+            let _ = self.sync_autostart();
+        }
+        if self.show_requested.swap(false, Ordering::SeqCst) {
+            self.show_window(ctx);
+        }
+        let commands = self.tray.as_ref().map(desktop::Tray::commands).unwrap_or_default();
+        for command in commands {
+            match command {
+                TrayCommand::Open => self.show_window(ctx),
+                TrayCommand::ToggleWatching => {
+                    if !matches!(self.watch, Watch::Elevating) {
+                        self.primary_pressed(ctx);
+                    }
+                }
+                TrayCommand::Quit => self.quit(ctx),
+            }
+        }
+        if let Some(tray) = &self.tray {
+            let watching = matches!(self.watch, Watch::Running(_));
+            let tip = match &self.watch {
+                Watch::Running(_) if self.is_demo() => "Cipher Watch - showing sample data",
+                Watch::Running(_) => "Cipher Watch - watching",
+                Watch::Paused => "Cipher Watch - paused",
+                _ => "Cipher Watch",
+            };
+            tray.set_state(tip, watching);
+        }
     }
 
     /// Per-frame bookkeeping: events in, view rebuilt when due, history
     /// saved, and repaints requested only while something changes.
     fn tick(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
+        self.tray_tick(ctx);
         self.poll_elevation(ctx);
         self.drain(ctx, now);
-        if self.dirty {
+        // Hidden, egui's time stands still: rebuild when shown again.
+        if self.dirty && !self.hidden {
             let wait = self.last_build + REBUILD_SECS - now;
             if wait <= 0.0 {
                 self.rebuild(now, true);
@@ -645,20 +812,30 @@ impl App {
                 ctx.request_repaint();
             }
         }
-        if self.history_dirty && now - self.last_save > SAVE_SECS {
-            self.save_history(now);
+        if self.history_dirty && self.save_clock.elapsed().as_secs_f64() > SAVE_SECS {
+            self.save_history();
         }
     }
 }
 
 impl eframe::App for App {
+    /// Runs before every frame, and also while the window is hidden in the
+    /// tray (whenever a repaint is requested), so watching, alerts and
+    /// history carry on there.
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.tick(ctx);
+    }
+
     fn ui(&mut self, ui_root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui_root.ctx().clone();
         let scenes = if self.review { REVIEW_SCENES } else { SHOT_SCENES };
         if let Some(scene) = self.shots.as_mut().and_then(|shots| shots.drive(&ctx, scenes)) {
             self.show_scene(&ctx, scene);
         }
-        self.tick(&ctx);
+        if ctx.input(|i| i.viewport().close_requested()) && !self.quitting && self.tray.is_some() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.hide_window(&ctx);
+        }
         self.keys(&ctx);
         let p = theme::palette(&ctx);
         egui::Panel::bottom("footer")
@@ -681,6 +858,8 @@ impl eframe::App for App {
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.source = None;
-        self.save_history(f64::INFINITY);
+        self.save_history();
+        // The tray icon goes before the process does, not after.
+        self.tray = None;
     }
 }
