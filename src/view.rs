@@ -5,9 +5,21 @@
 
 use std::collections::HashMap;
 
-use cipher_watch_engine::classify::auth_reason;
+use cipher_watch_engine::classify::{auth_reason, is_already_open};
 use cipher_watch_engine::model::{Finding, KexKind, Protocol, Verdict};
-use cipher_watch_engine::store::{AppId, AppSummary, Endpoint, EndpointSummary, Record, Scope, Store, VerdictCounts};
+use cipher_watch_engine::store::{AppId, AppSummary, Endpoint, EndpointSummary, Record, Scope, Store, Summary, VerdictCounts};
+
+use crate::theme::Mark;
+
+/// What a connection shows: its verdict, or "already open".
+pub fn mark_of(f: &Finding) -> Mark {
+    if is_already_open(f) { Mark::AlreadyOpen } else { Mark::Verdict(f.verdict) }
+}
+
+/// What an app's or site's row shows.
+fn summary_mark(s: &Summary) -> Mark {
+    if s.already_open_only() { Mark::AlreadyOpen } else { Mark::Verdict(s.worst) }
+}
 
 /// The name used for connections whose program could not be found.
 pub const UNKNOWN_APP: &str = "Programs not identified";
@@ -65,6 +77,8 @@ pub struct Row {
     pub initial: String,
     pub seed: u64,
     pub worst: Verdict,
+    /// What the row's pill shows (`worst`, or "already open").
+    pub mark: Mark,
     /// What a screen reader says for the row.
     pub spoken: String,
     /// Lower-case text the search box matches against.
@@ -72,12 +86,14 @@ pub struct Row {
     /// Motion: when the row first appeared (egui time, seconds), and the
     /// verdict it had before its latest change and when that was.
     pub appeared: f64,
-    pub previous: Verdict,
+    pub previous: Mark,
     pub changed: f64,
 }
 
-fn row(key: RowKey, title: String, subtitle: String, worst: Verdict, haystack: String) -> Row {
-    let spoken = format!("{title}, {}, {subtitle}", worst.label());
+fn row(key: RowKey, title: String, subtitle: String, summary: &Summary, haystack: String) -> Row {
+    let worst = summary.worst;
+    let mark = summary_mark(summary);
+    let spoken = format!("{title}, {}, {subtitle}", mark.label());
     Row {
         initial: initial(&title),
         seed: seed(&title.to_lowercase()),
@@ -85,10 +101,11 @@ fn row(key: RowKey, title: String, subtitle: String, worst: Verdict, haystack: S
         title,
         subtitle,
         worst,
+        mark,
         spoken,
         haystack,
         appeared: f64::NEG_INFINITY,
-        previous: worst,
+        previous: mark,
         changed: f64::NEG_INFINITY,
     }
 }
@@ -102,7 +119,7 @@ pub fn app_rows(apps: &[AppSummary]) -> Vec<Row> {
                 plural(a.endpoints as u64, "site", "sites")
             );
             let haystack = format!("{} {}", a.app.name, a.app.path.as_deref().unwrap_or("")).to_lowercase();
-            row(RowKey::App(app_key(&a.app)), a.app.name.clone(), subtitle, a.summary.worst, haystack)
+            row(RowKey::App(app_key(&a.app)), a.app.name.clone(), subtitle, &a.summary, haystack)
         })
         .collect()
 }
@@ -131,7 +148,7 @@ pub fn endpoint_rows(endpoints: &[EndpointSummary]) -> Vec<Row> {
                 RowKey::Endpoint(e.endpoint.clone()),
                 endpoint_label(&e.endpoint),
                 subtitle,
-                e.summary.worst,
+                &e.summary,
                 haystack,
             )
         })
@@ -153,7 +170,7 @@ pub fn filter(rows: &[Row], query: &str, exposed_only: bool) -> Vec<usize> {
 /// when its verdict last changed.
 #[derive(Default)]
 pub struct Motion {
-    seen: HashMap<RowKey, (f64, Verdict, Verdict, f64)>,
+    seen: HashMap<RowKey, (f64, Mark, Mark, f64)>,
 }
 
 impl Motion {
@@ -164,11 +181,11 @@ impl Motion {
         for r in rows {
             let entry = self.seen.entry(r.key.clone()).or_insert_with(|| {
                 let at = if animate { now } else { f64::NEG_INFINITY };
-                (at, r.worst, r.worst, f64::NEG_INFINITY)
+                (at, r.mark, r.mark, f64::NEG_INFINITY)
             });
-            if entry.1 != r.worst {
+            if entry.1 != r.mark {
                 entry.2 = entry.1;
-                entry.1 = r.worst;
+                entry.1 = r.mark;
                 entry.3 = if animate { now } else { f64::NEG_INFINITY };
             }
             r.appeared = entry.0;
@@ -187,8 +204,10 @@ impl Motion {
 /// The overview above the list.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Overview {
-    /// [quantum safe, fine today, exposed, unknown] connections.
+    /// [quantum safe, fine today, exposed, unknown] connections. Connections
+    /// already open when watching started are not in it: see `already_open`.
     pub counts: [u64; 4],
+    pub already_open: u64,
     pub connections: u64,
     pub apps: usize,
     pub apps_exposed: usize,
@@ -233,12 +252,16 @@ pub fn overview(apps: &[AppSummary], sites: usize, total: &VerdictCounts) -> Ove
             plural(sites as u64, "site or server", "sites and servers")
         )
     };
-    let spoken_bar = format!(
+    let mut spoken_bar = format!(
         "{} quantum safe, {} fine today, {} exposed, {} unknown",
         counts[0], counts[1], counts[2], counts[3]
     );
+    if total.already_open > 0 {
+        spoken_bar.push_str(&format!(", {} already open before watching started", total.already_open));
+    }
     Overview {
         counts,
+        already_open: total.already_open,
         connections,
         apps: apps.len(),
         apps_exposed,
@@ -252,7 +275,13 @@ pub fn overview(apps: &[AppSummary], sites: usize, total: &VerdictCounts) -> Ove
 // ---------------------------------------------------------------- sentences
 
 /// "So what?" for a verdict, in one plain sentence.
-pub fn so_what(v: Verdict) -> &'static str {
+pub fn so_what(m: impl Into<Mark>) -> &'static str {
+    let v = match m.into() {
+        Mark::Verdict(v) => v,
+        Mark::AlreadyOpen => {
+            return "These connections were open before you started watching, so their setup wasn't seen. They are rated when the app connects again.";
+        }
+    };
     match v {
         Verdict::QuantumSafe => "Traffic recorded today stays private even if RSA and elliptic curves are broken.",
         Verdict::FineToday => {
@@ -374,6 +403,7 @@ pub struct Conn {
     /// The site (in an app's detail) or the app (in a site's detail).
     pub title: String,
     pub verdict: Verdict,
+    pub mark: Mark,
     /// The main plain-English reason.
     pub reason: String,
     /// Further reasons, if any.
@@ -394,6 +424,7 @@ pub struct Detail {
     pub initial: String,
     pub seed: u64,
     pub worst: Verdict,
+    pub mark: Mark,
     pub so_what: &'static str,
     pub advice: &'static str,
     pub summary: String,
@@ -410,6 +441,7 @@ fn conn(r: &Record, title: String, target: Target, now_ms: u64) -> Conn {
     Conn {
         title,
         verdict: f.verdict,
+        mark: mark_of(f),
         reason,
         more: reasons.cloned().collect(),
         advice: advice(f, target),
@@ -424,16 +456,20 @@ fn conn(r: &Record, title: String, target: Target, now_ms: u64) -> Conn {
 }
 
 /// The worst record decides the headline advice; ties go to the most recent.
+/// Connections already open when watching started only count when there is
+/// nothing else.
 fn worst_record<'a>(records: &[&'a Record]) -> Option<&'a Record> {
-    records.iter().copied().max_by_key(|r| (r.finding.verdict.severity(), r.finding.last_seen))
+    records
+        .iter()
+        .copied()
+        .max_by_key(|r| (!is_already_open(&r.finding), r.finding.verdict.severity(), r.finding.last_seen))
 }
 
 fn sorted_worst_first(mut records: Vec<&Record>) -> Vec<&Record> {
     records.sort_by(|a, b| {
-        b.finding
-            .verdict
-            .severity()
-            .cmp(&a.finding.verdict.severity())
+        is_already_open(&a.finding)
+            .cmp(&is_already_open(&b.finding))
+            .then(b.finding.verdict.severity().cmp(&a.finding.verdict.severity()))
             .then(b.finding.last_seen.cmp(&a.finding.last_seen))
     });
     records
@@ -471,7 +507,8 @@ pub fn app_detail(store: &Store, scope: Scope, app: &AppId, publisher: Option<&s
         initial: initial(&app.name),
         seed: seed(&app.name.to_lowercase()),
         worst: worst.map_or(Verdict::Unknown, |r| r.finding.verdict),
-        so_what: so_what(worst.map_or(Verdict::Unknown, |r| r.finding.verdict)),
+        mark: worst.map_or(Mark::Verdict(Verdict::Unknown), |r| mark_of(&r.finding)),
+        so_what: so_what(worst.map_or(Mark::Verdict(Verdict::Unknown), |r| mark_of(&r.finding))),
         advice: app_advice(worst, &records),
         summary: format!(
             "{} to {}, last seen {}",
@@ -514,7 +551,8 @@ pub fn endpoint_detail(store: &Store, scope: Scope, endpoint: &Endpoint, now_ms:
         title,
         subtitle,
         worst: worst.map_or(Verdict::Unknown, |r| r.finding.verdict),
-        so_what: so_what(worst.map_or(Verdict::Unknown, |r| r.finding.verdict)),
+        mark: worst.map_or(Mark::Verdict(Verdict::Unknown), |r| mark_of(&r.finding)),
+        so_what: so_what(worst.map_or(Mark::Verdict(Verdict::Unknown), |r| mark_of(&r.finding))),
         advice: worst.map_or("Nothing to do.", |r| advice(&r.finding, Target::Endpoint)),
         summary: format!(
             "{} from {}, last seen {}",
@@ -596,6 +634,38 @@ pub mod tests {
         s.record_finding(&bird, None, &finding("imap.example", Verdict::Exposed, now));
         s.record_finding(&bird, None, &finding("news.example", Verdict::FineToday, now));
         (s, edge, bird)
+    }
+
+    #[test]
+    fn already_open_is_shown_apart() {
+        let now = unix_ms(std::time::SystemTime::now());
+        let mut s = Store::new();
+        let chrome = AppId::new("Google Chrome", None);
+        let teams = AppId::new("Microsoft Teams", None);
+        s.record_finding(&chrome, None, &finding("a.example", Verdict::Unknown, now));
+        s.record_finding(&chrome, None, &finding("b.example", Verdict::QuantumSafe, now));
+        s.record_finding(&teams, None, &finding("c.example", Verdict::Unknown, now));
+        let snap = snapshot(&s, Scope::Session);
+
+        // Chrome shows its real verdict; Teams, with nothing but connections
+        // open before watching, shows "Already open" and sorts last.
+        let titles: Vec<&str> = snap.app_rows.iter().map(|r| r.title.as_str()).collect();
+        assert_eq!(titles, ["Google Chrome", "Microsoft Teams"]);
+        assert_eq!(snap.app_rows[0].mark, Mark::Verdict(Verdict::QuantumSafe));
+        assert_eq!(snap.app_rows[1].mark, Mark::AlreadyOpen);
+        assert!(snap.app_rows[1].spoken.contains("Already open"));
+
+        // Not "not rated yet", and not in the bar.
+        assert_eq!(snap.overview.counts, [1, 0, 0, 0]);
+        assert_eq!(snap.overview.already_open, 2);
+        assert_eq!(snap.overview.connections, 3);
+
+        let d = app_detail(&s, Scope::Session, &chrome, None, now);
+        assert_eq!(d.mark, Mark::Verdict(Verdict::QuantumSafe));
+        assert_eq!(d.conns.last().unwrap().mark, Mark::AlreadyOpen);
+        let d = app_detail(&s, Scope::Session, &teams, None, now);
+        assert_eq!(d.mark, Mark::AlreadyOpen);
+        assert!(d.so_what.contains("open before you started watching"), "{}", d.so_what);
     }
 
     #[test]
@@ -723,7 +793,7 @@ pub mod tests {
         let mut rows = snapshot(&s, Scope::Session).app_rows;
         motion.apply(&mut rows, 20.0, true);
         let edge_row = rows.iter().find(|r| r.title == "Microsoft Edge").unwrap();
-        assert_eq!((edge_row.previous, edge_row.worst, edge_row.changed), (Verdict::FineToday, Verdict::Exposed, 20.0));
+        assert_eq!((edge_row.previous, edge_row.worst, edge_row.changed), (Mark::Verdict(Verdict::FineToday), Verdict::Exposed, 20.0));
         assert_eq!(rows.iter().find(|r| r.title == "Spotify").unwrap().appeared, 20.0);
     }
 

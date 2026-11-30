@@ -6,7 +6,7 @@ use eframe::egui::{self, Rect, RichText, Sense, Stroke, pos2, vec2};
 
 use super::{App, Page, Watch};
 use crate::licence::Feature;
-use crate::theme::{self, Icon, Palette};
+use crate::theme::{self, Icon, Mark, Palette};
 use crate::view::{self, Detail, ListKind, Row, RowKey};
 
 /// Seconds a new row takes to ease in, and a verdict change to cross-fade.
@@ -220,12 +220,18 @@ impl App {
         theme::section_label(ui, "What the verdicts mean", p);
         ui.add_space(4.0);
         let o = &self.snap.overview;
-        for (v, n) in [
-            (Verdict::QuantumSafe, o.counts[0]),
-            (Verdict::FineToday, o.counts[1]),
-            (Verdict::Exposed, o.counts[2]),
-            (Verdict::Unknown, o.counts[3]),
-        ] {
+        let mut guide: Vec<(Mark, u64)> = vec![
+            (Verdict::QuantumSafe.into(), o.counts[0]),
+            (Verdict::FineToday.into(), o.counts[1]),
+            (Verdict::Exposed.into(), o.counts[2]),
+            (Verdict::Unknown.into(), o.counts[3]),
+        ];
+        if o.already_open > 0 {
+            guide.push((Mark::AlreadyOpen, o.already_open));
+        }
+        // "Unknown" only earns its place when something is unknown.
+        guide.retain(|(m, n)| *m != Mark::Verdict(Verdict::Unknown) || *n > 0);
+        for (v, n) in guide {
             ui.horizontal(|ui| {
                 theme::verdict_pill(ui, v, p);
                 ui.label(
@@ -308,9 +314,9 @@ fn paint_row(
     let fade = theme::ease_out(t_fade);
     let pill = if fade < 1.0 {
         theme::paint_verdict_pill(&painter, right, row.previous, p, 1.0 - fade);
-        theme::paint_verdict_pill(&painter, right, row.worst, p, fade)
+        theme::paint_verdict_pill(&painter, right, row.mark, p, fade)
     } else {
-        theme::paint_verdict_pill(&painter, right, row.worst, p, 1.0)
+        theme::paint_verdict_pill(&painter, right, row.mark, p, 1.0)
     };
 
     let x = rect.left() + 56.0;
@@ -358,7 +364,7 @@ fn detail_ui(ui: &mut egui::Ui, d: &Detail, icon: Option<&egui::TextureHandle>, 
     });
     ui.add_space(10.0);
     ui.horizontal_top(|ui| {
-        theme::verdict_pill(ui, d.worst, p);
+        theme::verdict_pill(ui, d.mark, p);
         ui.add_space(2.0);
         ui.add(egui::Label::new(RichText::new(d.so_what).font(theme::body()).color(p.text)).wrap());
     });
@@ -374,7 +380,7 @@ fn detail_ui(ui: &mut egui::Ui, d: &Detail, icon: Option<&egui::TextureHandle>, 
         }
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                theme::verdict_pill(ui, c.verdict, p);
+                theme::verdict_pill(ui, c.mark, p);
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     ui.add(egui::Label::new(RichText::new(&c.title).font(theme::strong()).color(p.text)).truncate());
                 });

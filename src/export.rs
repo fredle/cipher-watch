@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use cipher_watch_engine::model::Verdict;
 use cipher_watch_engine::store::Record;
 
-use crate::view::{Overview, advice, endpoint_label, so_what, technical, Target};
+use crate::theme::Mark;
+use crate::view::{Overview, advice, endpoint_label, mark_of, so_what, technical, Target};
 
 /// One CSV field: quoted when needed, and with a leading `'` when a
 /// spreadsheet would otherwise run it as a formula (CSV injection).
@@ -93,7 +94,7 @@ fn fields(r: &Record) -> [String; 14] {
         r.endpoint.host.clone(),
         r.endpoint.port.to_string(),
         f.remote.ip().to_string(),
-        f.verdict.label().to_owned(),
+        mark_of(f).label().to_owned(),
         f.reasons.first().cloned().unwrap_or_default(),
         advice(f, Target::App).to_owned(),
         technical(f),
@@ -130,10 +131,9 @@ fn verdict_class(v: Verdict) -> &'static str {
 pub fn html(records: &[&Record], overview: &Overview, generated_ms: u64, scope_note: &str) -> String {
     let mut sorted: Vec<&Record> = records.to_vec();
     sorted.sort_by(|a, b| {
-        b.finding
-            .verdict
-            .severity()
-            .cmp(&a.finding.verdict.severity())
+        (mark_of(&a.finding) == Mark::AlreadyOpen)
+            .cmp(&(mark_of(&b.finding) == Mark::AlreadyOpen))
+            .then(b.finding.verdict.severity().cmp(&a.finding.verdict.severity()))
             .then(a.app.name.cmp(&b.app.name))
     });
     let mut rows = String::new();
@@ -145,7 +145,7 @@ pub fn html(records: &[&Record], overview: &Overview, generated_ms: u64, scope_n
             app = html_escape(&r.app.name),
             site = html_escape(&endpoint_label(&r.endpoint)),
             class = verdict_class(v),
-            label = v.label(),
+            label = mark_of(f).label(),
             reason = html_escape(f.reasons.first().map_or(so_what(v), String::as_str)),
             todo = html_escape(advice(f, Target::App)),
             tech = html_escape(&technical(f)),
@@ -154,6 +154,11 @@ pub fn html(records: &[&Record], overview: &Overview, generated_ms: u64, scope_n
         ));
     }
     let [safe, fine, exposed, unknown] = overview.counts;
+    let already_open = if overview.already_open > 0 {
+        format!("<div><b>{}</b>already open before watching</div>", overview.already_open)
+    } else {
+        String::new()
+    };
     format!(
         r#"<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -183,7 +188,7 @@ td.n {{ text-align:right; }}
 <body><main>
 <h1>{headline}</h1>
 <p class="meta">Cipher Watch report, {generated}. {scope}</p>
-<div class="counts"><div><b>{safe}</b>quantum safe</div><div><b>{fine}</b>fine today</div><div><b>{exposed}</b>exposed</div><div><b>{unknown}</b>not rated</div></div>
+<div class="counts"><div><b>{safe}</b>quantum safe</div><div><b>{fine}</b>fine today</div><div><b>{exposed}</b>exposed</div><div><b>{unknown}</b>not rated</div>{already_open}</div>
 <div class="wrap"><table>
 <thead><tr><th>App</th><th>Site or server</th><th>Verdict</th><th>Why, and what you can do</th><th>Connections</th><th>Last seen</th></tr></thead>
 <tbody>

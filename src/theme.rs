@@ -646,14 +646,54 @@ pub fn verdict_colors(p: Palette, v: Verdict) -> (Color32, Color32) {
     }
 }
 
+/// What a pill, legend entry or row shows: one of the four verdicts, or
+/// "already open" (a connection open before watching started, which can't be
+/// rated and is kept apart from the other unrated ones).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mark {
+    Verdict(Verdict),
+    AlreadyOpen,
+}
+
+impl From<Verdict> for Mark {
+    fn from(v: Verdict) -> Self {
+        Mark::Verdict(v)
+    }
+}
+
+impl Mark {
+    pub fn label(self) -> &'static str {
+        match self {
+            Mark::Verdict(v) => v.label(),
+            Mark::AlreadyOpen => "Already open",
+        }
+    }
+
+    pub fn colors(self, p: Palette) -> (Color32, Color32) {
+        match self {
+            Mark::Verdict(v) => verdict_colors(p, v),
+            Mark::AlreadyOpen => (p.muted, p.track),
+        }
+    }
+}
+
 /// Each verdict has its own shape as well as its own colour, so it never
 /// depends on colour alone: a filled disc with a tick (quantum safe), a
 /// half-filled disc (fine today), a triangle with a bar (exposed), an empty
-/// ring (unknown). `cut` is the colour behind the mark, used for the tick and
-/// the bar.
-pub fn paint_verdict_mark(painter: &egui::Painter, c: Pos2, size: f32, v: Verdict, color: Color32, cut: Color32) {
+/// ring with a dot (unknown), a ring left open at the top (already open).
+/// `cut` is the colour behind the mark, used for the tick and the bar.
+pub fn paint_verdict_mark(painter: &egui::Painter, c: Pos2, size: f32, mark: impl Into<Mark>, color: Color32, cut: Color32) {
     use std::f32::consts::PI;
     let r = size / 2.0;
+    let v = match mark.into() {
+        Mark::Verdict(v) => v,
+        Mark::AlreadyOpen => {
+            // An arc from just right of the top round to just left of it.
+            let arc = ellipse(c, r - 0.8, r - 0.8, -PI * 0.5 + 0.7, PI * 1.5 - 0.7, 20);
+            painter.add(Shape::line(arc, Stroke::new(1.5, color)));
+            return;
+        }
+    };
     match v {
         Verdict::QuantumSafe => {
             painter.circle_filled(c, r, color);
@@ -690,8 +730,9 @@ const PILL_HEIGHT: f32 = 24.0;
 
 /// Paints a verdict pill whose right edge sits at `right` (vertically
 /// centred on it) and returns its rect. `alpha` fades it, for cross-fades.
-pub fn paint_verdict_pill(painter: &egui::Painter, right: Pos2, v: Verdict, p: Palette, alpha: f32) -> Rect {
-    let (fg, soft) = verdict_colors(p, v);
+pub fn paint_verdict_pill(painter: &egui::Painter, right: Pos2, v: impl Into<Mark>, p: Palette, alpha: f32) -> Rect {
+    let v: Mark = v.into();
+    let (fg, soft) = v.colors(p);
     let galley = painter.layout_no_wrap(v.label().to_owned(), pill_font(), fg);
     let w = 8.0 + 12.0 + 6.0 + galley.size().x + 10.0;
     let rect = Rect::from_min_size(pos2(right.x - w, right.y - PILL_HEIGHT / 2.0), vec2(w, PILL_HEIGHT));
@@ -707,7 +748,8 @@ pub fn paint_verdict_pill(painter: &egui::Painter, right: Pos2, v: Verdict, p: P
 }
 
 /// A verdict pill laid out like a widget.
-pub fn verdict_pill(ui: &mut egui::Ui, v: Verdict, p: Palette) -> egui::Response {
+pub fn verdict_pill(ui: &mut egui::Ui, v: impl Into<Mark>, p: Palette) -> egui::Response {
+    let v: Mark = v.into();
     let galley = ui.painter().layout_no_wrap(v.label().to_owned(), pill_font(), p.text);
     let w = 8.0 + 12.0 + 6.0 + galley.size().x + 10.0;
     let (rect, response) = ui.allocate_exact_size(vec2(w, PILL_HEIGHT), Sense::hover());
@@ -763,8 +805,9 @@ pub fn verdict_bar(ui: &mut egui::Ui, id: egui::Id, counts: [u64; 4], p: Palette
 }
 
 /// One legend entry under the bar: mark, count, label.
-pub fn legend_item(ui: &mut egui::Ui, v: Verdict, count: &str, label: &str, p: Palette) -> egui::Response {
-    let (fg, _) = verdict_colors(p, v);
+pub fn legend_item(ui: &mut egui::Ui, v: impl Into<Mark>, count: &str, label: &str, p: Palette) -> egui::Response {
+    let v: Mark = v.into();
+    let (fg, _) = v.colors(p);
     let num = ui.painter().layout_no_wrap(count.to_owned(), small_strong(), p.text);
     let text = ui.painter().layout_no_wrap(label.to_owned(), small(), p.muted);
     let w = 12.0 + 6.0 + num.size().x + 4.0 + text.size().x;

@@ -40,6 +40,14 @@ pub const R_PSK: &str =
     "This connection uses a key agreed in advance, which Cipher Watch can't rate.";
 pub const R_ALREADY_OPEN: &str =
     "This connection was already open when watching started, so its setup wasn't seen.";
+/// True for a connection that was already open when watching started: its
+/// setup was never seen, so it can't be rated. Shown apart from other
+/// unrated connections, and left out of an app's or site's worst verdict
+/// when anything else is known about it.
+pub fn is_already_open(f: &Finding) -> bool {
+    f.verdict == Verdict::Unknown && f.reasons.iter().any(|r| r == R_ALREADY_OPEN)
+}
+
 pub const R_NOT_RECOGNISED: &str =
     "This connection is encrypted in a way Cipher Watch doesn't recognise.";
 pub const R_REFUSED: &str = "The server refused the connection before it was set up.";

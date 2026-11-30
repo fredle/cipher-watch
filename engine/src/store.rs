@@ -84,12 +84,20 @@ pub struct VerdictCounts {
     pub quantum_safe: u64,
     pub fine_today: u64,
     pub exposed: u64,
+    /// Unrated, other than [`VerdictCounts::already_open`].
     pub unknown: u64,
+    /// Already open when watching started (see [`crate::classify::is_already_open`]).
+    #[serde(default)]
+    pub already_open: u64,
 }
 
 impl VerdictCounts {
-    fn add(&mut self, v: Verdict, n: u64) {
-        match v {
+    fn add(&mut self, f: &Finding, n: u64) {
+        if crate::classify::is_already_open(f) {
+            self.already_open += n;
+            return;
+        }
+        match f.verdict {
             Verdict::QuantumSafe => self.quantum_safe += n,
             Verdict::FineToday => self.fine_today += n,
             Verdict::Exposed => self.exposed += n,
@@ -98,7 +106,7 @@ impl VerdictCounts {
     }
 
     pub fn total(&self) -> u64 {
-        self.quantum_safe + self.fine_today + self.exposed + self.unknown
+        self.quantum_safe + self.fine_today + self.exposed + self.unknown + self.already_open
     }
 }
 
@@ -107,7 +115,9 @@ impl VerdictCounts {
 pub struct Summary {
     /// Connections in the group.
     pub count: u64,
-    /// Worst verdict by [`Verdict::severity`] (`Unknown` if the group is empty).
+    /// Worst verdict by [`Verdict::severity`], leaving out connections that
+    /// were already open when watching started unless that is all there is
+    /// (`Unknown` if the group is empty; see [`Summary::already_open_only`]).
     pub worst: Verdict,
     pub by_verdict: VerdictCounts,
     pub last_seen: u64,
@@ -125,14 +135,22 @@ impl Default for Summary {
 }
 
 impl Summary {
+    /// Every connection in the group was already open when watching started.
+    pub fn already_open_only(&self) -> bool {
+        self.count > 0 && self.by_verdict.already_open == self.count
+    }
+
     fn add(&mut self, r: &Record) {
-        self.worst = if self.count == 0 {
-            r.finding.verdict
-        } else {
-            self.worst.worst(r.finding.verdict)
-        };
+        if !crate::classify::is_already_open(&r.finding) {
+            let rated_so_far = self.count - self.by_verdict.already_open;
+            self.worst = if rated_so_far == 0 {
+                r.finding.verdict
+            } else {
+                self.worst.worst(r.finding.verdict)
+            };
+        }
         self.count += r.count;
-        self.by_verdict.add(r.finding.verdict, r.count);
+        self.by_verdict.add(&r.finding, r.count);
         self.last_seen = self.last_seen.max(r.finding.last_seen);
     }
 }
@@ -446,9 +464,10 @@ impl Store {
 }
 
 fn order(a: &Summary, b: &Summary) -> std::cmp::Ordering {
-    b.worst
-        .severity()
-        .cmp(&a.worst.severity())
+    // Groups that are only "already open" go last: there is nothing to act on.
+    a.already_open_only()
+        .cmp(&b.already_open_only())
+        .then(b.worst.severity().cmp(&a.worst.severity()))
         .then(b.count.cmp(&a.count))
 }
 
@@ -485,6 +504,51 @@ mod tests {
             finding: f,
             probe_suggested: false,
         }
+    }
+
+    fn already_open(host: &str, at: u64) -> Finding {
+        let mut f = finding(host, Verdict::Unknown, at);
+        f.key_exchange = KeyExchange::unknown();
+        f.reasons = vec![crate::classify::R_ALREADY_OPEN.into()];
+        f
+    }
+
+    #[test]
+    fn already_open_is_counted_apart_and_does_not_set_the_worst() {
+        let now = unix_ms(SystemTime::now());
+        let mut s = Store::new();
+        let chrome = AppId::new("Chrome", None);
+        let teams = AppId::new("Teams", None);
+        s.record(&chrome, &update(1, already_open("a.example", now)));
+        s.record(&chrome, &update(2, finding("b.example", Verdict::QuantumSafe, now)));
+        s.record(&chrome, &update(3, already_open("c.example", now)));
+        s.record(&teams, &update(4, already_open("d.example", now)));
+
+        let apps = s.apps(Scope::All);
+        let c = apps.iter().find(|a| a.app.name == "Chrome").unwrap();
+        assert_eq!(c.summary.worst, Verdict::QuantumSafe);
+        assert!(!c.summary.already_open_only());
+        assert_eq!((c.summary.by_verdict.already_open, c.summary.by_verdict.unknown), (2, 0));
+        assert_eq!(c.summary.by_verdict.total(), 3);
+
+        let t = apps.iter().find(|a| a.app.name == "Teams").unwrap();
+        assert!(t.summary.already_open_only());
+        assert_eq!(t.summary.worst, Verdict::Unknown);
+        // Nothing to act on, so it sorts after apps with real verdicts.
+        assert_eq!(apps.last().unwrap().app.name, "Teams");
+
+        // A real unrated connection still counts as unknown and still wins.
+        s.record(&chrome, &update(5, finding("e.example", Verdict::Unknown, now)));
+        let apps = s.apps(Scope::All);
+        let c = apps.iter().find(|a| a.app.name == "Chrome").unwrap();
+        assert_eq!(c.summary.worst, Verdict::Unknown);
+        assert_eq!((c.summary.by_verdict.already_open, c.summary.by_verdict.unknown), (2, 1));
+    }
+
+    #[test]
+    fn old_history_without_already_open_still_loads() {
+        let c: VerdictCounts = serde_json::from_str(r#"{"quantum_safe":1,"fine_today":2,"exposed":3,"unknown":4}"#).unwrap();
+        assert_eq!((c.unknown, c.already_open, c.total()), (4, 0, 10));
     }
 
     #[test]

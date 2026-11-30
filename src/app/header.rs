@@ -188,6 +188,12 @@ impl App {
                             theme::legend_item(ui, v, &n.to_string(), label, p);
                         }
                     }
+                    if o.already_open > 0 {
+                        theme::legend_item(ui, theme::Mark::AlreadyOpen, &o.already_open.to_string(), "already open", p)
+                            .on_hover_text(
+                                "Open before you started watching, so their setup wasn't seen. Not in the bar; rated when the app connects again.",
+                            );
+                    }
                 });
             }
         });
