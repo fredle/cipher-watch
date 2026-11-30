@@ -7,7 +7,24 @@ import { Store } from './store.ts';
 const port = Number(process.env.PORT ?? 8080);
 const keyFile = process.env.LICENCE_KEY_FILE ?? '/run/secrets/licence-signing.key';
 
+// The newest release's version for the product page, refreshed hourly.
+let latestVersion = '';
+async function refreshVersion(): Promise<void> {
+  try {
+    const res = await fetch('https://api.github.com/repos/fredle/cipher-watch/releases/latest', {
+      headers: { accept: 'application/vnd.github+json', 'user-agent': 'cipher-watch-licence-server' },
+    });
+    if (res.ok) latestVersion = String(((await res.json()) as { tag_name?: string }).tag_name ?? '').replace(/^v/, '');
+  } catch {
+    // Keep the last known version.
+  }
+}
+void refreshVersion();
+setInterval(() => void refreshVersion(), 3_600_000).unref();
+
 const handle = makeHandler({
+  storeUrl: process.env.STORE_URL ?? '',
+  latestVersion: () => latestVersion,
   paymentLinkUrl: process.env.STRIPE_PAYMENT_LINK_URL ?? '',
   paymentLinkId: process.env.STRIPE_PAYMENT_LINK_ID ?? '',
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',

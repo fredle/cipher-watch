@@ -3,6 +3,7 @@ import { randomInt, timingSafeEqual } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import { dayOf, signLicence } from './licence.ts';
 import { verifyStripeSignature } from './stripe.ts';
+import { LATEST_INSTALLER, loadAssets, productPage } from './site.ts';
 import type { Store } from './store.ts';
 
 export type Config = {
@@ -16,6 +17,10 @@ export type Config = {
   adminToken: string;
   signingKey: KeyObject;
   store: Store;
+  /** The Microsoft Store listing once the app is live; empty hides the button. */
+  storeUrl?: string;
+  /** The newest released version, for the product page; may be empty. */
+  latestVersion?: () => string;
 };
 
 type Session = {
@@ -29,9 +34,28 @@ const MAX_BODY = 512 * 1024;
 
 // All routes. Kept apart from main.ts so tests can call it without a socket.
 export function makeHandler(cfg: Config) {
+  const assets = loadAssets();
   return async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const path = url.pathname;
+
+    if (req.method === 'GET' && path === '/') {
+      return page(
+        res,
+        productPage({ version: cfg.latestVersion?.() ?? '', storeUrl: cfg.storeUrl ?? '', onSale: !!cfg.paymentLinkUrl }),
+      );
+    }
+
+    if (req.method === 'GET' && path === '/download') {
+      res.writeHead(302, { location: LATEST_INSTALLER, 'cache-control': 'no-store' });
+      return void res.end();
+    }
+
+    const asset = req.method === 'GET' ? assets.get(path) : undefined;
+    if (asset) {
+      res.writeHead(200, { 'content-type': asset.type, 'cache-control': 'public, max-age=86400' });
+      return void res.end(asset.body);
+    }
 
     if (req.method === 'GET' && path === '/healthz') return json(res, 200, { ok: true });
 
@@ -112,6 +136,17 @@ async function readBody(req: IncomingMessage): Promise<Buffer | null> {
 export function json(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { 'content-type': 'application/json' });
   res.end(JSON.stringify(body));
+}
+
+function page(res: ServerResponse, body: string): void {
+  res.writeHead(200, {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'public, max-age=300',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-content-type-options': 'nosniff',
+    'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+  });
+  res.end(body);
 }
 
 function html(res: ServerResponse, body: string): void {

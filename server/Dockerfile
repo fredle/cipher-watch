@@ -4,6 +4,7 @@ ENV NODE_ENV=production NODE_NO_WARNINGS=1
 COPY package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
 COPY src ./src
+COPY public ./public
 # Data lives on a mounted volume so it survives redeploys. A new named volume
 # copies this folder's owner, so the unprivileged user can write to it.
 ENV DATA_DIR=/data PORT=8080

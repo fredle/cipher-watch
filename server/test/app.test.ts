@@ -124,3 +124,20 @@ test('support lookup needs the admin token', async () => {
     assert.equal((await ok.json()).length, 1);
   });
 });
+
+test('product page, download redirect and images', async () => {
+  await withServer(async (base) => {
+    const home = await fetch(`${base}/`);
+    assert.equal(home.status, 200);
+    const text = await home.text();
+    assert.match(text, /Download for Windows/);
+    assert.match(text, /href="\/buy"/);
+    assert.ok(!text.includes('Microsoft Store</a>'), 'no Store button until STORE_URL is set');
+    const dl = await fetch(`${base}/download`, { redirect: 'manual' });
+    assert.equal(dl.status, 302);
+    assert.match(dl.headers.get('location') ?? '', /releases\/latest\/download\/CipherWatch-win-Setup\.exe$/);
+    const icon = await fetch(`${base}/icon.png`);
+    assert.equal(icon.status, 200);
+    assert.equal(icon.headers.get('content-type'), 'image/png');
+  });
+});
