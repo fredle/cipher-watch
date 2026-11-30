@@ -2,7 +2,6 @@
 
 Text for Partner Center. The same text, in the format the factory tooling
 reads, is in `store/listings/en-us.json`; keep the two in step.
-Placeholders are marked `[TO DECIDE: ...]`.
 
 ## Product name
 
@@ -34,7 +33,7 @@ What it does not do: it does not decrypt anything, block anything, fix anything 
 It starts without administrator rights. Windows requires them for packet capture, so the app asks for permission only when you click Start watching. It installs no driver and no Windows service. There is a demo mode with sample data that needs no elevation.
 
 Free: the live view of current connections, per app and per site.
-Pro: history between sessions, alerts when an app makes an exposed connection, exportable reports, certificate details and running in the tray. Pro is unlocked with a licence key bought outside the Store. [TO DECIDE: price and where the key is sold]
+Pro: history between sessions, alerts when an app makes an exposed connection, exportable reports, certificate details and running in the tray. Pro is an optional upgrade, bought through a secure third-party checkout in your browser and unlocked with a licence key. Everything else is free.
 
 No accounts, no telemetry, no ads. Findings stay on your PC. The app makes two kinds of network request of its own: a daily update check, and an optional certificate probe, which opens a second connection to a server your PC has already contacted to read its public certificate type. The probe can be switched off.
 
@@ -73,15 +72,15 @@ No accounts, no telemetry, no ads. Findings stay on your PC. The app makes two k
 
 ## Category and subcategory
 
-Utilities & tools. [TO DECIDE: subcategory - pick the closest security or networking subcategory Partner Center offers at submission time; the list was not checked from here.]
+Security, subcategory Personal Security (set in Partner Center on 2026-11-30).
 
 ## Privacy
 
 Stored on your PC, in `%LOCALAPPDATA%\CipherWatch`: your settings, your licence key if you enter one, and (Pro) the history of findings. A finding is the app name, the server name and address, the protocol, the key exchange and the verdict. Nothing is stored in the free live view beyond the current session. Packet contents are not stored; only handshake facts are read.
 
-Network calls the app makes itself: (1) an update check about once a day against GitHub Releases, which carries no information about you; (2) an optional certificate probe, a second connection to a server your PC has already contacted, to read that server's public certificate type. The probe can be switched off. [TO DECIDE: is the probe on or off by default]
+Network calls the app makes itself: (1) an update check about once a day against GitHub Releases, which carries no information about you; (2) an optional certificate probe, a second connection to a server your PC has already contacted, to read that server's public certificate type. The probe is on by default and can be switched off.
 
-The licence key is verified offline on your PC. No accounts, no telemetry, no analytics, no ads. Nothing captured is uploaded. Full policy: [TO DECIDE: privacy policy URL, e.g. the hosted PRIVACY.md].
+The licence key is verified offline on your PC. No accounts, no telemetry, no analytics, no ads. Nothing captured is uploaded. Full policy: https://github.com/fredle/cipher-watch/blob/main/PRIVACY.md
 
 ## Screenshots
 

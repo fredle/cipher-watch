@@ -9,15 +9,11 @@ confirmed break of RSA; the verdicts say what would hold if one happened. It
 decrypts nothing, blocks nothing and uploads nothing. It is not antivirus, a
 firewall or a VPN, and it does not protect or fix anything.
 
-**Status: prototype.** This is not released and not in the Microsoft Store.
-The detail of what exists is in `SPEC.md`. The portable engine
-(handshake parsing, classification, certificate probe, store) is being
-built by other agents in `engine/`; its state was not verified when this
-README was written. The Windows capture layer, the
-finished UI and theme, the final icon, the Store screenshot scenes and the
-release licence key are not built yet. `store/` holds Store material prepared
-ahead of the build; the Store listing is in `STORE_LISTING.md`, with
-placeholders marked `[TO DECIDE: ...]`.
+**Status: preparing the first release** for the Microsoft Store. The
+specification is in `SPEC.md`. The portable engine (handshake parsing,
+classification, certificate probe) is in `engine/`, the Windows app in
+`src/`, and the licence server that sells Pro keys through Stripe in
+`server/`. The Store listing text is in `STORE_LISTING.md`.
 
 ## Verdicts
 
@@ -29,8 +25,8 @@ placeholders marked `[TO DECIDE: ...]`.
 
 Free: live view of current connections, per app and per server.
 Pro: history, alerts, export, certificate details and running in the tray.
-Pro is unlocked by a licence key bought outside the Store, verified offline.
-[TO DECIDE: price and payment provider]
+Pro costs GBP 9.99, one-time, bought through Stripe Checkout ("Buy Pro" in
+the app). The licence key is verified offline on your PC.
 
 ## Install
 

@@ -1,11 +1,11 @@
 # Cipher Watch privacy policy
 
-Last updated: [TO DECIDE: date of first publication]
+Last updated: 30 November 2026
 
 Cipher Watch is published by FBL Consulting Ltd ("I", "the publisher").
-This page is written to be hosted as the privacy policy URL the Microsoft
-Store asks for. [TO DECIDE: final hosting URL, for example this file on the
-app's GitHub repository.]
+This policy is published at
+https://github.com/fredle/cipher-watch/blob/main/PRIVACY.md and in the app's
+Microsoft Store listing.
 
 In short: Cipher Watch looks at your PC's own network connections, keeps the
 results on your PC, and sends nothing about you anywhere. It has no account
@@ -59,8 +59,7 @@ There are exactly two kinds.
    like another connection from your IP address, naming the same site your PC
    already asked for. Nothing about you, your other connections or your
    findings is sent. Probes are cached and rate limited, and you can switch
-   the probe off in the app. [TO DECIDE: whether the probe is on or off by
-   default; update this paragraph to match.]
+   the probe off in the app. It is on by default.
 
 The app makes no other network calls.
 
@@ -92,6 +91,13 @@ Windows allows packet capture only with administrator rights. The app starts
 without them and asks Windows for them only when you click Start watching.
 It installs no driver and no Windows service.
 
+While you are watching, the app adds one Windows Firewall rule named
+"Cipher Watch (watching)": inbound, TCP only, for the Cipher Watch program
+itself. Without it, Windows Firewall hides the replies to your PC's own
+connections from the capture on networks set to Public. Cipher Watch never
+listens for connections, so the rule opens no port to other computers. It is
+removed when you stop watching or close the app.
+
 ## What is not done
 
 No telemetry, no analytics, no advertising, no accounts, no tracking, no
@@ -99,14 +105,14 @@ selling or sharing of data, and no upload of anything the app sees.
 
 ## Deleting your data
 
-- Clear history: [TO DECIDE: name of the clear-history control in the Pro
-  screen; confirm it exists].
+- Clear history: "Clear history" under More options (Pro).
 - Remove everything: uninstall the app, then delete the folder
   `%LOCALAPPDATA%\CipherWatch`.
 - Removing the licence key: delete it in the app, or delete the folder above.
 
-Because nothing is sent to the publisher, there is no copy of your data held
-by the publisher to delete.
+Nothing the app sees is sent to the publisher, so there is no copy of it to
+delete. If you bought Pro, see "Buying Pro" for the purchase record and how to
+have it deleted.
 
 ## Children
 
@@ -120,5 +126,4 @@ address with a new date at the top.
 
 ## Contact
 
-[TO DECIDE: contact email]
-Issues and questions: https://github.com/fredle/cipher-watch/issues
+Issues, questions and deletion requests: https://github.com/fredle/cipher-watch/issues
