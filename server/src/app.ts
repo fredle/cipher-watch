@@ -42,8 +42,35 @@ export function makeHandler(cfg: Config) {
     if (req.method === 'GET' && path === '/') {
       return page(
         res,
-        productPage({ version: cfg.latestVersion?.() ?? '', storeUrl: cfg.storeUrl ?? '', onSale: !!cfg.paymentLinkUrl }),
+        productPage({
+          version: cfg.latestVersion?.() ?? '',
+          storeUrl: cfg.storeUrl ?? '',
+          onSale: !!cfg.paymentLinkUrl,
+          interest: url.searchParams.get('interest') === 'thanks' ? 'thanks' : url.searchParams.get('interest') === 'check' ? 'check' : '',
+        }),
       );
+    }
+
+    if (req.method === 'POST' && path === '/interest') {
+      const body = await readBody(req, 8 * 1024);
+      const form = new URLSearchParams(body?.toString('utf8') ?? '');
+      const field = (k: string, max: number) => (form.get(k) ?? '').trim().slice(0, max);
+      const email = field('email', 200);
+      // "website" is a hidden field people never fill in; bots do.
+      if (field('website', 200)) return redirect(res, '/?interest=thanks#enterprise');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return redirect(res, '/?interest=check#enterprise');
+      // A crude ceiling so a flood can't fill the disk.
+      if (cfg.store.interestCount(new Date(Date.now() - 86_400_000).toISOString()) >= 200) {
+        return redirect(res, '/?interest=thanks#enterprise');
+      }
+      cfg.store.addInterest({
+        email,
+        organisation: field('organisation', 200),
+        devices: field('devices', 40),
+        note: field('note', 2000),
+        createdAt: new Date().toISOString(),
+      });
+      return redirect(res, '/?interest=thanks#enterprise');
     }
 
     if (req.method === 'GET' && path === '/download') {
@@ -86,6 +113,11 @@ export function makeHandler(cfg: Config) {
       return html(res, found ? thanksPage(found.licence) : waitingPage());
     }
 
+    if (req.method === 'GET' && path === '/admin/interest') {
+      if (!authorised(req, cfg.adminToken)) return json(res, 401, { error: 'unauthorised' });
+      return json(res, 200, cfg.store.allInterest());
+    }
+
     if (req.method === 'GET' && path === '/admin/licences') {
       if (!authorised(req, cfg.adminToken)) return json(res, 401, { error: 'unauthorised' });
       const email = url.searchParams.get('email') ?? '';
@@ -122,12 +154,17 @@ function authorised(req: IncomingMessage, token: string): boolean {
   return got.length === want.length && timingSafeEqual(got, want);
 }
 
-async function readBody(req: IncomingMessage): Promise<Buffer | null> {
+function redirect(res: ServerResponse, location: string): void {
+  res.writeHead(303, { location, 'cache-control': 'no-store' });
+  res.end();
+}
+
+async function readBody(req: IncomingMessage, max = MAX_BODY): Promise<Buffer | null> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > MAX_BODY) return null;
+    if (size > max) return null;
     chunks.push(chunk as Buffer);
   }
   return Buffer.concat(chunks);
@@ -144,7 +181,8 @@ function page(res: ServerResponse, body: string): void {
     'cache-control': 'public, max-age=300',
     'referrer-policy': 'strict-origin-when-cross-origin',
     'x-content-type-options': 'nosniff',
-    'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+    'content-security-policy':
+      "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
   });
   res.end(body);
 }

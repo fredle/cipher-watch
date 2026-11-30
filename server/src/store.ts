@@ -15,6 +15,15 @@ export type Issued = {
   issuedAt: string;
 };
 
+/** Someone asking about Cipher Watch for organisations. */
+export type Interest = {
+  email: string;
+  organisation: string;
+  devices: string;
+  note: string;
+  createdAt: string;
+};
+
 export class Store {
   private db: DatabaseSync;
 
@@ -28,6 +37,14 @@ export class Store {
       email TEXT NOT NULL,
       name TEXT NOT NULL,
       issued_at TEXT NOT NULL
+    )`);
+    this.db.exec(`CREATE TABLE IF NOT EXISTS interest (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL,
+      organisation TEXT NOT NULL,
+      devices TEXT NOT NULL,
+      note TEXT NOT NULL,
+      created_at TEXT NOT NULL
     )`);
   }
 
@@ -45,6 +62,30 @@ export class Store {
 
   keyIdTaken(keyId: number): boolean {
     return this.db.prepare('SELECT 1 FROM licences WHERE key_id = ?').get(keyId) !== undefined;
+  }
+
+  addInterest(i: Interest): void {
+    this.db
+      .prepare('INSERT INTO interest (email, organisation, devices, note, created_at) VALUES (?, ?, ?, ?, ?)')
+      .run(i.email, i.organisation, i.devices, i.note, i.createdAt);
+  }
+
+  interestCount(sinceIso: string): number {
+    const row = this.db.prepare('SELECT count(*) AS n FROM interest WHERE created_at >= ?').get(sinceIso);
+    return Number((row as { n?: number } | undefined)?.n ?? 0);
+  }
+
+  allInterest(): Interest[] {
+    return this.db
+      .prepare('SELECT email, organisation, devices, note, created_at FROM interest ORDER BY id')
+      .all()
+      .map((r) => ({
+        email: String(r.email),
+        organisation: String(r.organisation),
+        devices: String(r.devices),
+        note: String(r.note),
+        createdAt: String(r.created_at),
+      }));
   }
 
   /** Saves unless the session already has a key; returns the stored row. */

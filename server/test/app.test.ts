@@ -141,3 +141,24 @@ test('product page, download redirect and images', async () => {
     assert.equal(icon.headers.get('content-type'), 'image/png');
   });
 });
+
+test('organisations interest form stores a valid entry and refuses bad ones', async () => {
+  await withServer(async (base, cfg) => {
+    const post = (fields: Record<string, string>) =>
+      fetch(`${base}/interest`, { method: 'POST', body: new URLSearchParams(fields), redirect: 'manual' });
+    let res = await post({ email: 'not-an-email' });
+    assert.equal(res.status, 303);
+    assert.match(res.headers.get('location') ?? '', /interest=check/);
+    res = await post({ email: 'it@example.org', organisation: 'Example Ltd', devices: '50 to 500', website: 'spam' });
+    assert.match(res.headers.get('location') ?? '', /interest=thanks/);
+    assert.equal(cfg.store.allInterest().length, 0, 'the hidden field catches bots');
+    res = await post({ email: 'it@example.org', organisation: 'Example Ltd', devices: '50 to 500', note: 'Audit in June' });
+    assert.match(res.headers.get('location') ?? '', /interest=thanks/);
+    const rows = cfg.store.allInterest();
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].organisation, 'Example Ltd');
+    assert.equal((await fetch(`${base}/admin/interest`)).status, 401);
+    const thanks = await (await fetch(`${base}/?interest=thanks`)).text();
+    assert.match(thanks, /Thank you\. We will be in touch\./);
+  });
+});

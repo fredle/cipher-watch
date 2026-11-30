@@ -33,7 +33,15 @@ export type PageOptions = {
   storeUrl: string;
   /** Whether "Buy Pro" goes anywhere yet. */
   onSale: boolean;
+  /** After the organisations form: thanks, or ask to check the email. */
+  interest?: '' | 'thanks' | 'check';
 };
+
+function interestNote(state: '' | 'thanks' | 'check'): string {
+  if (state === 'thanks') return '<p class="note ok" role="status">Thank you. We will be in touch.</p>';
+  if (state === 'check') return '<p class="note bad" role="alert">Please enter a valid work email address.</p>';
+  return '';
+}
 
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -60,7 +68,7 @@ export function productPage(o: PageOptions): string {
 <body>
 <header class="wrap top">
   <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36">Cipher Watch</a>
-  <nav><a href="#how">How it works</a><a href="#pro">Pro</a><a href="https://github.com/fredle/cipher-watch/blob/main/PRIVACY.md">Privacy</a></nav>
+  <nav><a href="#how">How it works</a><a href="#pro">Pro</a><a href="#enterprise">Organisations</a><a href="https://github.com/fredle/cipher-watch/blob/main/PRIVACY.md">Privacy</a></nav>
 </header>
 
 <main>
@@ -121,6 +129,40 @@ export function productPage(o: PageOptions): string {
     </div>
   </div>
 </section>
+
+<section class="wrap enterprise" id="enterprise">
+  <div>
+    <p class="eyebrow">Early access</p>
+    <h2>Cipher Watch for organisations</h2>
+    <p class="measure">The desktop app answers the question for one PC. The organisations edition answers it for a whole fleet: where is your organisation still using RSA and classical key exchange, and what should be fixed first? It is for IT and security teams planning a post-quantum migration or preparing for an audit, and it is designed to be running in an afternoon and readable by people who are not cryptographers.</p>
+    <div class="cards two">
+      <div class="card"><h3>One inventory</h3><p>Collectors on laptops, servers and the network send handshake metadata to one server you host. It joins them into views by application, device, server and team, each with the same three verdicts as the desktop app.</p></div>
+      <div class="card"><h3>What to fix first</h3><p>Exposed connections are ranked by how many devices and how much traffic they affect, and your own services are kept apart from third-party ones, because only yours can be fixed directly.</p></div>
+      <div class="card"><h3>Proof of progress</h3><p>A trend of each verdict over time shows a migration moving, and inventory reports in CSV and HTML compare two dates for an auditor.</p></div>
+      <div class="card"><h3>Your data stays yours</h3><p>Self-hosted. Metadata only: nothing is decrypted, no payload is stored, and findings attach to devices, not people. Collectors only connect out, to your server.</p></div>
+    </div>
+    <h3 class="sub">Roadmap</h3>
+    <ol class="roadmap">
+      <li><b>Windows fleet</b>: an endpoint agent deployed with Intune, Group Policy or any RMM, the central server and console, and CSV export. <span class="tag">In development</span></li>
+      <li><b>Network view</b>: a Linux network sensor on a mirror port or tap that also sees unmanaged devices, plus trends and alerts.</li>
+      <li><b>Servers and cloud</b>: Linux workload agents, AWS and Google Cloud traffic mirroring, and a read-only scanner for load balancer and gateway settings.</li>
+      <li><b>Enterprise fit</b>: single sign-on, roles, audit log, PDF reports, Kubernetes and macOS agents.</li>
+    </ol>
+    <p class="small">Priced per device per year, with a free tier for small fleets. Not sold through the Microsoft Store.</p>
+  </div>
+  <form class="interest" method="post" action="/interest">
+    ${interestNote(o.interest ?? '')}
+    <h3>Join early access</h3>
+    <p class="small">Tell us about your organisation and we will be in touch as each phase is ready.</p>
+    <label>Work email<input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+    <label>Organisation<input type="text" name="organisation" maxlength="200" autocomplete="organization"></label>
+    <label>Roughly how many devices?<select name="devices"><option value="">Choose</option><option>Under 50</option><option>50 to 500</option><option>500 to 5,000</option><option>Over 5,000</option></select></label>
+    <label>Anything else?<textarea name="note" rows="3" maxlength="2000" placeholder="For example: an audit date, cloud providers, or the phase you need first"></textarea></label>
+    <label class="trap" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="button" type="submit">Register interest</button>
+    <p class="small">We use these details only to contact you about Cipher Watch for organisations, and delete them on request.</p>
+  </form>
+</section>
 </main>
 
 <footer class="wrap foot">
@@ -174,9 +216,25 @@ h3{margin:0;font-size:20px}
 .plan .ticks{flex:1}
 .price{font-size:32px;font-weight:700;margin:0}.price span{font-size:16px;font-weight:400;color:var(--muted)}
 .plan .button{text-align:center}
+.enterprise{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:start;padding-top:64px;padding-bottom:64px}
+.eyebrow{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+.cards.two{grid-template-columns:1fr 1fr}
+.card h3{font-size:17px}
+.sub{margin:32px 0 10px;font-size:18px}
+.roadmap{margin:0;padding-left:22px;color:var(--muted)}
+.roadmap li{margin:0 0 8px}.roadmap b{color:var(--text)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:999px;margin-left:4px}
+.interest{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;position:sticky;top:20px}
+.interest label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.interest input,.interest select,.interest textarea{font:inherit;font-weight:400;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.interest input:focus,.interest select:focus,.interest textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.interest button{border:0;cursor:pointer;font:inherit;font-weight:600}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{margin:0;padding:10px 12px;border-radius:8px;font-size:15px}
+.note.ok{background:var(--safe-bg);color:var(--safe)}.note.bad{background:var(--exposed-bg);color:var(--exposed)}
 .foot{padding-top:28px;padding-bottom:40px;color:var(--muted);font-size:14px}
 .foot p{margin:4px 0}
 .brand,nav a{white-space:nowrap}
-@media (max-width:860px){.hero,.split,.pricing{grid-template-columns:1fr}.cards{grid-template-columns:1fr}nav a{margin-left:14px}}
-@media (max-width:520px){nav a:first-child{display:none}}
+@media (max-width:860px){.hero,.split,.pricing,.enterprise{grid-template-columns:1fr}.cards,.cards.two{grid-template-columns:1fr}nav a{margin-left:14px}.interest{position:static}}
+@media (max-width:520px){nav a:first-child,nav a:nth-child(2){display:none}}
 `;
