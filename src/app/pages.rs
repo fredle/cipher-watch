@@ -12,7 +12,7 @@ use crate::view::{ListKind, RowKey};
 
 /// Where "Buy Pro" goes: the licence server redirects to the Stripe Payment
 /// Link, so the price or link can change without an app release.
-const BUY_URL: &str = "https://cipherwatch.leatham.net/buy";
+const BUY_URL: &str = "https://cipherwatch.highbough.org/buy";
 
 /// The three beats of the first run: what it looks for, why Windows asks,
 /// then live results.

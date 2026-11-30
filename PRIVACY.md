@@ -76,7 +76,7 @@ use a key.
 your payment details, email address and name under its own privacy policy
 (stripe.com/privacy); the publisher never sees your card details. When the
 payment succeeds, Stripe tells the publisher's licence server
-(cipherwatch.leatham.net), which makes your key and keeps a record of: your
+(cipherwatch.highbough.org), which makes your key and keeps a record of: your
 email address, the name you gave at checkout, the Stripe checkout reference,
 the key and when it was issued. Your name is also written inside the key, so
 the app can show who it is licensed to. The record is kept so a lost key can
