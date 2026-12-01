@@ -6,6 +6,7 @@ use eframe::egui::{self, RichText};
 
 use super::{App, Watch};
 use crate::capture::CaptureState;
+use crate::i18n::{fill, s};
 use crate::theme::{self, Icon, Status};
 
 /// What the header says in each state.
@@ -23,104 +24,105 @@ struct Copy {
 
 impl App {
     fn header_copy(&self) -> Copy {
+        let t = s();
         let o = &self.snap.overview;
         let has_data = o.connections > 0;
         let data_headline = o.headline.clone();
         let detail = match self.snap.since {
             Some(ms) if self.scope() == cipher_watch_engine::store::Scope::All => {
-                format!("{} since {}", o.detail, crate::view::short_date(ms))
+                format!("{} \u{b7} {}", o.detail, fill(t.since_date, &[("date", &crate::view::short_date(ms))]))
             }
             _ => o.detail.clone(),
         };
-        let source = if self.is_demo() { "Sample data" } else { "Live" };
+        let source = if self.is_demo() { t.note_sample } else { t.note_live };
         match &self.watch {
             Watch::Idle if !has_data => Copy {
                 status: Status::Idle,
-                status_text: "Not watching yet",
+                status_text: t.st_not_watching_yet,
                 note: String::new(),
-                headline: "Which of your apps could be read later?".into(),
-                detail: "Cipher Watch rates the encryption of every connection your apps make, as they make it.".into(),
-                button: ("Start watching", Icon::Play),
+                headline: t.h_which_apps.into(),
+                detail: t.d_idle.into(),
+                button: (t.b_start, Icon::Play),
                 problem: false,
                 enabled: true,
             },
             Watch::Idle => Copy {
                 status: Status::Idle,
-                status_text: "Not watching",
-                note: "Showing saved history".into(),
+                status_text: t.st_not_watching,
+                note: t.note_saved.into(),
                 headline: data_headline,
                 detail: detail.clone(),
-                button: ("Start watching", Icon::Play),
+                button: (t.b_start, Icon::Play),
                 problem: false,
                 enabled: true,
             },
             Watch::Elevating => Copy {
                 status: Status::Waiting,
-                status_text: "Waiting for Windows",
+                status_text: t.st_waiting_windows,
                 note: String::new(),
-                headline: "Choose Yes in the Windows prompt".into(),
-                detail: "The prompt can open behind this window. Cipher Watch then reopens with permission to watch.".into(),
-                button: ("Start watching", Icon::Play),
+                headline: t.h_choose_yes.into(),
+                detail: t.d_prompt_behind.into(),
+                button: (t.b_start, Icon::Play),
                 problem: false,
                 enabled: false,
             },
             Watch::Running(CaptureState::Waiting) if !has_data => Copy {
                 status: Status::Waiting,
-                status_text: "Watching",
+                status_text: t.st_watching,
                 note: source.into(),
-                headline: "Waiting for the first connection".into(),
-                detail: "Results appear a few seconds after an app goes online. If this PC is offline, they start when it reconnects.".into(),
-                button: ("Pause watching", Icon::Pause),
+                headline: t.h_waiting_first.into(),
+                detail: t.d_waiting.into(),
+                button: (t.b_pause, Icon::Pause),
                 problem: false,
                 enabled: true,
             },
             Watch::Running(_) => Copy {
                 status: Status::Live,
-                status_text: "Watching",
+                status_text: t.st_watching,
                 note: source.into(),
                 headline: data_headline,
                 detail: detail.clone(),
-                button: ("Pause watching", Icon::Pause),
+                button: (t.b_pause, Icon::Pause),
                 problem: false,
                 enabled: true,
             },
             Watch::Paused => Copy {
                 status: Status::Paused,
-                status_text: "Paused",
-                note: "Results so far are kept".into(),
-                headline: if has_data { data_headline } else { "Paused before any connection was seen".into() },
+                status_text: t.st_paused,
+                note: t.note_kept.into(),
+                headline: if has_data { data_headline } else { t.h_paused_before.into() },
                 detail: detail.clone(),
-                button: ("Resume watching", Icon::Play),
+                button: (t.b_resume, Icon::Play),
                 problem: false,
                 enabled: true,
             },
             Watch::NeedsAdmin(sentence) => Copy {
                 status: Status::Problem,
-                status_text: "Permission needed",
+                status_text: t.st_permission,
                 note: String::new(),
-                headline: if has_data { data_headline } else { "Windows did not allow watching".into() },
-                detail: format!("{sentence} Click Start watching and choose Yes when Windows asks."),
-                button: ("Start watching", Icon::Play),
+                headline: if has_data { data_headline } else { t.h_not_allowed.into() },
+                detail: fill(t.d_needs_admin, &[("sentence", sentence), ("button", t.b_start)]),
+                button: (t.b_start, Icon::Play),
                 problem: true,
                 enabled: true,
             },
             Watch::Failed(sentence) => Copy {
                 status: Status::Problem,
-                status_text: "Watching stopped",
-                note: if has_data { "Results so far are kept".into() } else { String::new() },
-                headline: if has_data { data_headline } else { "Watching could not start".into() },
+                status_text: t.st_stopped,
+                note: if has_data { t.note_kept.into() } else { String::new() },
+                headline: if has_data { data_headline } else { t.h_could_not_start.into() },
                 detail: sentence.clone(),
-                button: ("Try again", Icon::Retry),
+                button: (t.b_try_again, Icon::Retry),
                 problem: true,
                 enabled: true,
             },
             Watch::Unsupported => Copy {
                 status: Status::Problem,
-                status_text: "Live watching needs Windows",
+                status_text: t.st_needs_windows,
                 note: String::new(),
-                headline: if has_data { data_headline } else { "Live watching works on Windows only".into() },
-                detail: "You can still see how Cipher Watch works with sample data.".into(),
-                button: ("Show sample data", Icon::Play),
+                headline: if has_data { data_headline } else { t.h_windows_only.into() },
+                detail: t.d_sample.into(),
+                button: (t.b_show_sample, Icon::Play),
                 problem: false,
                 enabled: true,
             },
@@ -177,11 +179,12 @@ impl App {
                 ui.add_space(2.0);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 20.0;
+                    let t = s();
                     let items = [
-                        (Verdict::QuantumSafe, o.counts[0], "quantum safe"),
-                        (Verdict::FineToday, o.counts[1], "fine today"),
-                        (Verdict::Exposed, o.counts[2], "exposed"),
-                        (Verdict::Unknown, o.counts[3], "not rated yet"),
+                        (Verdict::QuantumSafe, o.counts[0], t.leg_quantum_safe),
+                        (Verdict::FineToday, o.counts[1], t.leg_fine_today),
+                        (Verdict::Exposed, o.counts[2], t.leg_exposed),
+                        (Verdict::Unknown, o.counts[3], t.leg_not_rated),
                     ];
                     for (v, n, label) in items {
                         if v != Verdict::Unknown || n > 0 {
@@ -189,10 +192,8 @@ impl App {
                         }
                     }
                     if o.already_open > 0 {
-                        theme::legend_item(ui, theme::Mark::AlreadyOpen, &o.already_open.to_string(), "already open", p)
-                            .on_hover_text(
-                                "Open before you started watching, so their setup wasn't seen. Not in the bar; rated when the app connects again.",
-                            );
+                        theme::legend_item(ui, theme::Mark::AlreadyOpen, &o.already_open.to_string(), t.leg_already_open, p)
+                            .on_hover_text(t.leg_open_tip);
                     }
                 });
             }

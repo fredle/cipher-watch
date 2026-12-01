@@ -9,6 +9,7 @@ use cipher_watch_engine::classify::{auth_reason, is_already_open};
 use cipher_watch_engine::model::{Finding, KexKind, Protocol, Verdict};
 use cipher_watch_engine::store::{AppId, AppSummary, Endpoint, EndpointSummary, Record, Scope, Store, Summary, VerdictCounts};
 
+use crate::i18n::{self, fill, s};
 use crate::theme::Mark;
 
 /// What a connection shows: its verdict, or "already open".
@@ -23,6 +24,8 @@ fn summary_mark(s: &Summary) -> Mark {
 
 /// The name used for connections whose program could not be found.
 pub const UNKNOWN_APP: &str = "Programs not identified";
+/// The name the capture layer gives to Windows services.
+pub const WINDOWS_SERVICES: &str = "Windows services";
 /// Connections listed at most in the detail pane; the rest are counted.
 pub const MAX_DETAIL: usize = 200;
 
@@ -53,8 +56,17 @@ pub fn endpoint_label(e: &Endpoint) -> String {
     if e.port == 443 { e.host.clone() } else { format!("{}:{}", e.host, e.port) }
 }
 
-pub fn plural(n: u64, one: &str, many: &str) -> String {
-    if n == 1 { format!("1 {one}") } else { format!("{n} {many}") }
+/// The name shown for an app. The two groups the capture layer makes up are
+/// stored under their English names (history is keyed by them), so they are
+/// translated here, at display time.
+pub fn display_name(name: &str) -> String {
+    if name == UNKNOWN_APP {
+        s().unknown_apps.to_owned()
+    } else if name == WINDOWS_SERVICES {
+        s().windows_services.to_owned()
+    } else {
+        name.to_owned()
+    }
 }
 
 /// A stable small number from a name, for an app's tile colour.
@@ -113,24 +125,22 @@ fn row(key: RowKey, title: String, subtitle: String, summary: &Summary, haystack
 pub fn app_rows(apps: &[AppSummary]) -> Vec<Row> {
     apps.iter()
         .map(|a| {
-            let subtitle = format!(
-                "{} \u{b7} {}",
-                plural(a.summary.count, "connection", "connections"),
-                plural(a.endpoints as u64, "site", "sites")
-            );
-            let haystack = format!("{} {}", a.app.name, a.app.path.as_deref().unwrap_or("")).to_lowercase();
-            row(RowKey::App(app_key(&a.app)), a.app.name.clone(), subtitle, &a.summary, haystack)
+            let subtitle = format!("{} \u{b7} {}", i18n::connections(a.summary.count), i18n::sites(a.endpoints as u64));
+            let title = display_name(&a.app.name);
+            let haystack = format!("{} {} {}", a.app.name, title, a.app.path.as_deref().unwrap_or("")).to_lowercase();
+            row(RowKey::App(app_key(&a.app)), title, subtitle, &a.summary, haystack)
         })
         .collect()
 }
 
 /// "Microsoft Edge", "Microsoft Edge and Teams", "Microsoft Edge and 2 more".
 pub fn used_by(apps: &[AppId]) -> String {
+    let name = |a: &AppId| display_name(&a.name);
     match apps {
         [] => String::new(),
-        [a] => a.name.clone(),
-        [a, b] => format!("{} and {}", a.name, b.name),
-        [a, rest @ ..] => format!("{} and {} more", a.name, rest.len()),
+        [a] => name(a),
+        [a, b] => fill(s().and_two, &[("a", &name(a)), ("b", &name(b))]),
+        [a, rest @ ..] => fill(s().and_more, &[("a", &name(a)), ("n", &rest.len().to_string())]),
     }
 }
 
@@ -138,7 +148,7 @@ pub fn endpoint_rows(endpoints: &[EndpointSummary]) -> Vec<Row> {
     endpoints
         .iter()
         .map(|e| {
-            let subtitle = format!("{} \u{b7} {}", used_by(&e.apps), plural(e.summary.count, "connection", "connections"));
+            let subtitle = format!("{} \u{b7} {}", used_by(&e.apps), i18n::connections(e.summary.count));
             let mut haystack = e.endpoint.host.to_lowercase();
             for a in &e.apps {
                 haystack.push(' ');
@@ -226,17 +236,23 @@ pub fn counts_array(c: &VerdictCounts) -> [u64; 4] {
 /// The one-sentence answer. Counts apps; the verb follows whether there was
 /// one exposed connection or several.
 pub fn headline(apps: usize, apps_exposed: usize, connections: u64, exposed_connections: u64) -> String {
+    let t = s();
     if connections == 0 || apps == 0 {
-        return "No connections seen yet".into();
+        return t.hl_none.into();
     }
     if apps_exposed == 0 {
-        return format!("No exposed connections from {}", plural(apps as u64, "app", "apps"));
+        return if apps == 1 { t.hl_clear_one.into() } else { fill(t.hl_clear, &[("n", &apps.to_string())]) };
     }
-    let what = if exposed_connections == 1 { "an exposed connection" } else { "exposed connections" };
+    let one = exposed_connections == 1;
     if apps_exposed >= apps {
-        return if apps == 1 { format!("1 app made {what}") } else { format!("All {apps} apps made {what}") };
+        return if apps == 1 {
+            (if one { t.hl_one_one } else { t.hl_one_many }).into()
+        } else {
+            fill(t.hl_all, &[("n", &apps.to_string())])
+        };
     }
-    format!("{apps_exposed} of {apps} apps made {what}")
+    let template = if one { t.hl_part_one } else { t.hl_part_many };
+    fill(template, &[("a", &apps_exposed.to_string()), ("b", &apps.to_string())])
 }
 
 pub fn overview(apps: &[AppSummary], sites: usize, total: &VerdictCounts) -> Overview {
@@ -246,18 +262,19 @@ pub fn overview(apps: &[AppSummary], sites: usize, total: &VerdictCounts) -> Ove
     let detail = if connections == 0 {
         String::new()
     } else {
-        format!(
-            "{} to {}",
-            plural(connections, "connection", "connections"),
-            plural(sites as u64, "site or server", "sites and servers")
-        )
+        format!("{} \u{b7} {}", i18n::connections(connections), i18n::sites_servers(sites as u64))
     };
-    let mut spoken_bar = format!(
-        "{} quantum safe, {} fine today, {} exposed, {} unknown",
-        counts[0], counts[1], counts[2], counts[3]
+    let mut spoken_bar = fill(
+        s().spoken_bar,
+        &[
+            ("a", &counts[0].to_string()),
+            ("b", &counts[1].to_string()),
+            ("c", &counts[2].to_string()),
+            ("d", &counts[3].to_string()),
+        ],
     );
     if total.already_open > 0 {
-        spoken_bar.push_str(&format!(", {} already open before watching started", total.already_open));
+        spoken_bar.push_str(&fill(s().spoken_bar_open, &[("n", &total.already_open.to_string())]));
     }
     Overview {
         counts,
@@ -276,21 +293,16 @@ pub fn overview(apps: &[AppSummary], sites: usize, total: &VerdictCounts) -> Ove
 
 /// "So what?" for a verdict, in one plain sentence.
 pub fn so_what(m: impl Into<Mark>) -> &'static str {
+    let t = s();
     let v = match m.into() {
         Mark::Verdict(v) => v,
-        Mark::AlreadyOpen => {
-            return "These connections were open before you started watching, so their setup wasn't seen. They are rated when the app connects again.";
-        }
+        Mark::AlreadyOpen => return t.so_already_open,
     };
     match v {
-        Verdict::QuantumSafe => "Traffic recorded today stays private even if RSA and elliptic curves are broken.",
-        Verdict::FineToday => {
-            "No known practical attack today, but traffic recorded now could be read if quantum computers break the key exchange."
-        }
-        Verdict::Exposed => {
-            "Anyone who records this traffic could read it if RSA is broken, and some of it may use weak settings already."
-        }
-        Verdict::Unknown => "The connection is encrypted, but Cipher Watch has not seen enough of its start to rate it.",
+        Verdict::QuantumSafe => t.so_safe,
+        Verdict::FineToday => t.so_fine,
+        Verdict::Exposed => t.so_exposed,
+        Verdict::Unknown => t.so_unknown,
     }
 }
 
@@ -321,35 +333,33 @@ fn has_short_key(f: &Finding) -> bool {
 /// "What can I do?" for one connection, derived from what made it get its
 /// verdict.
 pub fn advice(f: &Finding, target: Target) -> &'static str {
+    let t = s();
     match f.verdict {
-        Verdict::QuantumSafe => "Nothing to do.",
+        Verdict::QuantumSafe => t.nothing_to_do,
         Verdict::FineToday => match (f.protocol, target) {
-            (Protocol::Ssh, _) => "Nothing to do now. Recent SSH versions switch to a quantum-safe key exchange on their own.",
-            (_, Target::App) => "Nothing to do now. Keep the app updated: quantum-safe encryption usually arrives in an update.",
-            (_, Target::Endpoint) => "Nothing to do now. This changes when the service upgrades its servers.",
+            (Protocol::Ssh, _) => t.adv_fine_ssh,
+            (_, Target::App) => t.adv_fine_app,
+            (_, Target::Endpoint) => t.adv_fine_site,
         },
         Verdict::Exposed => {
             if f.protocol == Protocol::Ssh {
-                "Turn on a modern key exchange (curve25519 or mlkem768) in your SSH client, or update the device's firmware."
+                t.adv_exp_ssh
             } else if has_short_key(f) {
-                "A key this short is considered too weak. Contact the service before trusting it with anything sensitive."
+                t.adv_exp_short_key
             } else if has_outdated_version(f) || has_weak_cipher(f) {
                 match target {
-                    Target::App => "Update the app or device. If it is up to date, ask its maker to drop the old encryption.",
-                    Target::Endpoint => "Update the device or service if it is yours; otherwise avoid sending anything sensitive to it.",
+                    Target::App => t.adv_exp_old_app,
+                    Target::Endpoint => t.adv_exp_old_site,
                 }
             } else if matches!(f.key_exchange.kind, KexKind::RsaKeyTransport | KexKind::StaticDh | KexKind::Anonymous) {
-                "The server chose the older method. Avoid sending anything sensitive here and ask the service to upgrade."
+                t.adv_exp_rsa
             } else {
-                "Update the app, and contact the service if it keeps happening."
+                t.adv_exp_other
             }
         }
         Verdict::Unknown => {
-            if f.reasons.iter().any(|r| r.contains("already open")) {
-                "Nothing to do. Restart the app to let Cipher Watch see a fresh connection."
-            } else {
-                "Nothing to do. Cipher Watch rates it once it sees a handshake it understands."
-            }
+            // The finding's reasons are the engine's English sentences.
+            if f.reasons.iter().any(|r| r.contains("already open")) { t.adv_unknown_open } else { t.adv_unknown }
         }
     }
 }
@@ -374,24 +384,22 @@ pub fn technical(f: &Finding) -> String {
     parts.join(" \u{b7} ")
 }
 
-/// "25 Nov" for Unix milliseconds (UTC).
+/// "2026-11-25" for Unix milliseconds (UTC): the same in every language.
 pub fn short_date(ms: u64) -> String {
-    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    let date = crate::export::date(ms);
-    let month = date[5..7].parse::<usize>().unwrap_or(1).clamp(1, 12);
-    let day = date[8..10].trim_start_matches('0');
-    format!("{day} {}", MONTHS[month - 1])
+    crate::export::date(ms)
 }
 
 /// "just now", "4 min ago", "2 h ago", "yesterday", "5 days ago".
 pub fn ago(now_ms: u64, then_ms: u64) -> String {
-    let s = now_ms.saturating_sub(then_ms) / 1000;
-    match s {
-        0..60 => "just now".into(),
-        60..3_600 => format!("{} min ago", s / 60),
-        3_600..86_400 => format!("{} h ago", s / 3_600),
-        86_400..172_800 => "yesterday".into(),
-        _ => format!("{} days ago", s / 86_400),
+    let t = s();
+    let secs = now_ms.saturating_sub(then_ms) / 1000;
+    let n = |n: u64| n.to_string();
+    match secs {
+        0..60 => t.ago_now.into(),
+        60..3_600 => fill(t.ago_min, &[("n", &n(secs / 60))]),
+        3_600..86_400 => fill(t.ago_hour, &[("n", &n(secs / 3_600))]),
+        86_400..172_800 => t.ago_yesterday.into(),
+        _ => fill(t.ago_days, &[("n", &n(secs / 86_400))]),
     }
 }
 
@@ -437,17 +445,17 @@ fn conn(r: &Record, title: String, target: Target, now_ms: u64) -> Conn {
     let f = &r.finding;
     let note = f.auth.as_ref().and_then(auth_reason).filter(|(exposed, _)| !exposed);
     let mut reasons = f.reasons.iter().filter(|s| note.as_ref().is_none_or(|(_, n)| n != *s));
-    let reason = reasons.next().cloned().unwrap_or_else(|| so_what(f.verdict).to_owned());
+    let reason = reasons.next().map(|r| i18n::reason(r)).unwrap_or_else(|| so_what(f.verdict).to_owned());
     Conn {
         title,
         verdict: f.verdict,
         mark: mark_of(f),
         reason,
-        more: reasons.cloned().collect(),
+        more: reasons.map(|r| i18n::reason(r)).collect(),
         advice: advice(f, target),
         technical: technical(f),
         cert: f.auth.as_ref().map(|a| {
-            let text = note.map(|(_, n)| n).unwrap_or_else(|| "The server's identity key.".into());
+            let text = i18n::reason(&note.map(|(_, n)| n).unwrap_or_else(|| "The server's identity key.".into()));
             (a.label.clone(), text)
         }),
         count: r.count,
@@ -479,10 +487,10 @@ fn sorted_worst_first(mut records: Vec<&Record>) -> Vec<&Record> {
 /// that an app which already uses quantum-safe encryption somewhere is not
 /// told to update - its classical connections are the sites' choice.
 fn app_advice(worst: Option<&Record>, records: &[&Record]) -> &'static str {
-    let Some(worst) = worst else { return "Nothing to do." };
+    let Some(worst) = worst else { return s().nothing_to_do };
     let any_safe = records.iter().any(|r| r.finding.verdict == Verdict::QuantumSafe);
     if worst.finding.verdict == Verdict::FineToday && any_safe {
-        return "Nothing to do. This app already uses quantum-safe encryption wherever a site supports it; the rest is up to each site.";
+        return s().adv_app_safe;
     }
     advice(&worst.finding, Target::App)
 }
@@ -502,19 +510,19 @@ pub fn app_detail(store: &Store, scope: Scope, app: &AppId, publisher: Option<&s
     let last = records.iter().map(|r| r.finding.last_seen).max().unwrap_or(0);
     Detail {
         key: RowKey::App(app_key(app)),
-        title: app.name.clone(),
+        title: display_name(&app.name),
         subtitle,
-        initial: initial(&app.name),
+        initial: initial(&display_name(&app.name)),
         seed: seed(&app.name.to_lowercase()),
         worst: worst.map_or(Verdict::Unknown, |r| r.finding.verdict),
         mark: worst.map_or(Mark::Verdict(Verdict::Unknown), |r| mark_of(&r.finding)),
         so_what: so_what(worst.map_or(Mark::Verdict(Verdict::Unknown), |r| mark_of(&r.finding))),
         advice: app_advice(worst, &records),
         summary: format!(
-            "{} to {}, last seen {}",
-            plural(count, "connection", "connections"),
-            plural(sites.len() as u64, "site", "sites"),
-            ago(now_ms, last)
+            "{} \u{b7} {} \u{b7} {}",
+            i18n::connections(count),
+            i18n::sites(sites.len() as u64),
+            fill(s().last_seen, &[("when", &ago(now_ms, last))])
         ),
         hidden: records.len().saturating_sub(MAX_DETAIL),
         conns: records
@@ -540,7 +548,7 @@ pub fn endpoint_detail(store: &Store, scope: Scope, endpoint: &Endpoint, now_ms:
     let subtitle = if records.first().is_some_and(|r| r.finding.server_name.is_some()) {
         address
     } else {
-        "Site name not seen".into()
+        s().site_name_not_seen.to_owned()
     };
     let last = records.iter().map(|r| r.finding.last_seen).max().unwrap_or(0);
     let title = endpoint_label(endpoint);
@@ -553,18 +561,18 @@ pub fn endpoint_detail(store: &Store, scope: Scope, endpoint: &Endpoint, now_ms:
         worst: worst.map_or(Verdict::Unknown, |r| r.finding.verdict),
         mark: worst.map_or(Mark::Verdict(Verdict::Unknown), |r| mark_of(&r.finding)),
         so_what: so_what(worst.map_or(Mark::Verdict(Verdict::Unknown), |r| mark_of(&r.finding))),
-        advice: worst.map_or("Nothing to do.", |r| advice(&r.finding, Target::Endpoint)),
+        advice: worst.map_or(s().nothing_to_do, |r| advice(&r.finding, Target::Endpoint)),
         summary: format!(
-            "{} from {}, last seen {}",
-            plural(count, "connection", "connections"),
-            plural(apps.len() as u64, "app", "apps"),
-            ago(now_ms, last)
+            "{} \u{b7} {} \u{b7} {}",
+            i18n::connections(count),
+            i18n::apps(apps.len() as u64),
+            fill(s().last_seen, &[("when", &ago(now_ms, last))])
         ),
         hidden: records.len().saturating_sub(MAX_DETAIL),
         conns: records
             .iter()
             .take(MAX_DETAIL)
-            .map(|r| conn(r, r.app.name.clone(), Target::Endpoint, now_ms))
+            .map(|r| conn(r, display_name(&r.app.name), Target::Endpoint, now_ms))
             .collect(),
     }
 }
@@ -675,7 +683,7 @@ pub mod tests {
         let titles: Vec<&str> = snap.app_rows.iter().map(|r| r.title.as_str()).collect();
         assert_eq!(titles, ["Thunderbird", "Microsoft Edge"]);
         assert_eq!(snap.app_rows[0].worst, Verdict::Exposed);
-        assert_eq!(snap.app_rows[1].subtitle, "3 connections \u{b7} 2 sites");
+        assert_eq!(snap.app_rows[1].subtitle, "Connections: 3 \u{b7} Sites: 2");
         assert_eq!(snap.app_rows[1].key, RowKey::App(app_key(&edge)));
         assert_eq!(snap.app_rows[1].initial, "M");
         assert!(snap.app_rows[0].spoken.contains("Exposed"));
@@ -683,12 +691,12 @@ pub mod tests {
         let sites: Vec<&str> = snap.endpoint_rows.iter().map(|r| r.title.as_str()).collect();
         assert_eq!(sites[0], "imap.example");
         let news = snap.endpoint_rows.iter().find(|r| r.title == "news.example").unwrap();
-        assert_eq!(news.subtitle, "Microsoft Edge and Thunderbird \u{b7} 2 connections");
+        assert_eq!(news.subtitle, "Microsoft Edge and Thunderbird \u{b7} Connections: 2");
 
         assert_eq!(snap.overview.counts, [2, 2, 1, 0]);
         assert_eq!(snap.overview.apps_exposed, 1);
         assert_eq!(snap.overview.headline, "1 of 2 apps made an exposed connection");
-        assert_eq!(snap.overview.detail, "5 connections to 3 sites and servers");
+        assert_eq!(snap.overview.detail, "Connections: 5 \u{b7} Sites and servers: 3");
     }
 
     #[test]
@@ -716,8 +724,6 @@ pub mod tests {
         assert_eq!(headline(3, 3, 9, 4), "All 3 apps made exposed connections");
         assert_eq!(headline(18, 1, 200, 1), "1 of 18 apps made an exposed connection");
         assert_eq!(headline(18, 3, 200, 7), "3 of 18 apps made exposed connections");
-        assert_eq!(plural(1, "site", "sites"), "1 site");
-        assert_eq!(plural(0, "site", "sites"), "0 sites");
     }
 
     #[test]
@@ -763,7 +769,7 @@ pub mod tests {
         let d = app_detail(&s, Scope::Session, &edge, Some("Microsoft Corporation"), now);
         assert_eq!(d.subtitle, "Microsoft Corporation");
         assert_eq!(d.worst, Verdict::FineToday);
-        assert!(d.summary.starts_with("4 connections to 3 sites"));
+        assert!(d.summary.starts_with("Connections: 4 \u{b7} Sites: 3 \u{b7} last seen"), "{}", d.summary);
         assert!(d.advice.contains("already uses quantum-safe"), "{}", d.advice);
         // Worst first, quantum safe last.
         assert_eq!(d.conns.last().unwrap().verdict, Verdict::QuantumSafe);
@@ -777,7 +783,7 @@ pub mod tests {
         let d = endpoint_detail(&s, Scope::Session, &ep, now);
         assert_eq!(d.conns.len(), 2);
         assert_eq!(d.subtitle, "203.0.113.5:443");
-        assert!(d.summary.starts_with("2 connections from 2 apps"));
+        assert!(d.summary.starts_with("Connections: 2 \u{b7} Apps: 2 \u{b7} last seen"), "{}", d.summary);
     }
 
     #[test]
@@ -810,8 +816,8 @@ pub mod tests {
         let a = |n: &str| AppId::new(n, None);
         assert_eq!(used_by(&[a("A"), a("B"), a("C")]), "A and 2 more");
         assert_eq!(seed("edge"), seed("edge"));
-        assert_eq!(short_date(1_764_489_600_000), "30 Nov");
-        assert_eq!(short_date(0), "1 Jan");
+        assert_eq!(short_date(1_764_489_600_000), "2025-11-30");
+        assert_eq!(short_date(0), "1970-01-01");
         assert_eq!(initial("7-Zip"), "7");
     }
 }

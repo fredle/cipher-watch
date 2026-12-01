@@ -138,6 +138,6 @@ pub fn relaunch_elevated(args: &[&str]) -> Result<(), String> {
     #[cfg(not(windows))]
     {
         let _ = args;
-        Err("Watching live traffic is only available on Windows.".into())
+        Err(crate::i18n::s().e_live_windows.into())
     }
 }

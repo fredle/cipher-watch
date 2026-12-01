@@ -313,11 +313,12 @@ mod win {
             if menu.is_null() {
                 return;
             }
-            AppendMenuW(menu, MF_STRING, ID_OPEN, wide("Open Cipher Watch").as_ptr());
-            let toggle = if watching { "Pause watching" } else { "Start watching" };
+            let t = crate::i18n::s();
+            AppendMenuW(menu, MF_STRING, ID_OPEN, wide(t.menu_open).as_ptr());
+            let toggle = if watching { t.b_pause } else { t.b_start };
             AppendMenuW(menu, MF_STRING, ID_TOGGLE, wide(toggle).as_ptr());
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
-            AppendMenuW(menu, MF_STRING, ID_QUIT, wide("Quit").as_ptr());
+            AppendMenuW(menu, MF_STRING, ID_QUIT, wide(t.menu_quit).as_ptr());
             let mut pt = POINT::default();
             GetCursorPos(&mut pt);
             // Without this the menu does not close when clicking elsewhere.
@@ -551,14 +552,14 @@ mod win {
                 remove();
                 return Ok(());
             }
-            let cmd = command().ok_or("Could not find the Cipher Watch program file.")?;
+            let cmd = command().ok_or_else(|| crate::i18n::s().e_no_exe.to_owned())?;
             let data: Vec<u8> = wide(&cmd).iter().flat_map(|u| u.to_le_bytes()).collect();
             let status = with_run_key(|key| unsafe {
                 RegSetValueExW(key, wide(VALUE).as_ptr(), 0, REG_SZ, data.as_ptr(), data.len() as u32)
             });
             match status {
                 Some(0) => Ok(()),
-                _ => Err("Windows did not allow Cipher Watch to start with Windows.".into()),
+                _ => Err(crate::i18n::s().e_autostart.into()),
             }
         }
 

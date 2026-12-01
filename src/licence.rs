@@ -151,24 +151,16 @@ pub enum LicenceError {
 }
 
 impl std::fmt::Display for LicenceError {
+    /// In the language in use, because this is the sentence the Pro page shows.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let t = crate::i18n::s();
         match self {
-            LicenceError::Empty => write!(f, "Paste your licence key first."),
-            LicenceError::NotAKey => {
-                write!(f, "That does not look like a Cipher Watch key. Keys start with CW1-.")
-            }
-            LicenceError::Damaged => write!(
-                f,
-                "This key looks incomplete or has a typo. Copy the whole key from your email and paste it again."
-            ),
-            LicenceError::BadSignature => write!(
-                f,
-                "This key is not valid. Check it was copied exactly, or contact support with your receipt."
-            ),
-            LicenceError::Unsupported => {
-                write!(f, "This key needs a newer version of Cipher Watch. Update the app and try again.")
-            }
-            LicenceError::Expired(d) => write!(f, "This key expired on {d}."),
+            LicenceError::Empty => write!(f, "{}", t.le_empty),
+            LicenceError::NotAKey => write!(f, "{}", t.le_not_key),
+            LicenceError::Damaged => write!(f, "{}", t.le_damaged),
+            LicenceError::BadSignature => write!(f, "{}", t.le_bad_sig),
+            LicenceError::Unsupported => write!(f, "{}", t.le_unsupported),
+            LicenceError::Expired(d) => write!(f, "{}", crate::i18n::fill(t.le_expired, &[("date", &d.to_string())])),
         }
     }
 }

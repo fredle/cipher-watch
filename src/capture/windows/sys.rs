@@ -115,9 +115,7 @@ pub fn is_elevated() -> bool {
 /// Start the current exe with the `runas` verb (shows the consent prompt).
 /// Blocks until the new process is launched or the prompt is declined.
 pub fn relaunch_elevated(params: &str) -> Result<(), String> {
-    let exe = std::env::current_exe().map_err(|_| {
-        "Cipher Watch couldn't find its own program file to restart it.".to_string()
-    })?;
+    let exe = std::env::current_exe().map_err(|_| crate::i18n::s().e_no_own_exe.to_string())?;
     let file = wide(&exe.to_string_lossy());
     let verb = wide("runas");
     let params = wide(params);
@@ -135,12 +133,8 @@ pub fn relaunch_elevated(params: &str) -> Result<(), String> {
             return Ok(());
         }
         match GetLastError() {
-            ERROR_CANCELLED => Err("Windows didn't give Cipher Watch permission, so it can't \
-                 watch connections yet. Choose Start watching again and answer Yes to continue."
-                .to_string()),
-            e => Err(format!(
-                "Windows couldn't restart Cipher Watch with administrator rights (error {e})."
-            )),
+            ERROR_CANCELLED => Err(crate::i18n::s().e_declined.to_string()),
+            e => Err(crate::i18n::fill(crate::i18n::s().e_relaunch, &[("e", &e.to_string())])),
         }
     }
 }

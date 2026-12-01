@@ -29,6 +29,7 @@ use eframe::egui;
 
 use crate::capture::{self, CaptureState, Event, SourceKind, StartError};
 use crate::desktop::{self, TrayCommand};
+use crate::i18n::{self, Lang, fill, s};
 use crate::licence::{self, Feature, Tier};
 use crate::shots::Shots;
 use crate::theme;
@@ -148,6 +149,8 @@ struct AppMeta {
 
 pub struct App {
     settings: crate::settings::Settings,
+    /// The display language: the setting, else Windows' own.
+    lang: Lang,
     version: String,
     shots: Option<Shots>,
     review: bool,
@@ -234,16 +237,29 @@ fn history_path() -> PathBuf {
 impl App {
     fn new(args: &[String], ctx: &egui::Context, instance: Option<desktop::Instance>, hidden: bool) -> Self {
         theme::apply(ctx);
-        theme::install_fonts(ctx);
+        let settings = crate::settings::load();
+        let shots = Shots::from_args(args);
+        // Screenshots are English unless `--lang xx` asks for another.
+        let lang = if shots.is_some() {
+            args.iter()
+                .position(|a| a == "--lang")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|code| Lang::from_code(code))
+                .unwrap_or(Lang::En)
+        } else {
+            settings.language.unwrap_or_else(Lang::system)
+        };
+        i18n::set(lang);
+        theme::install_fonts(ctx, &[lang, Lang::system()]);
         // For checking both looks without changing Windows' setting.
         if let Some(theme) = crate::shots::theme_from_args(args) {
             ctx.set_theme(theme);
         }
-        let shots = Shots::from_args(args);
         let (tx, rx) = channel();
         let stored_key = licence::load();
         let mut app = Self {
-            settings: crate::settings::load(),
+            settings,
+            lang,
             version: crate::update::current_version(),
             shots,
             review: args.iter().any(|a| a == "--review"),
@@ -350,6 +366,20 @@ impl App {
         }
     }
 
+    /// Switches the display language: everything built from text (the list,
+    /// the headline, the detail) is rebuilt, and the fonts for the new
+    /// language are loaded.
+    fn set_language(&mut self, lang: Lang, ctx: &egui::Context) {
+        self.lang = lang;
+        i18n::set(lang);
+        theme::install_fonts(ctx, &[lang, Lang::system()]);
+        self.settings.language = Some(lang);
+        self.save();
+        let now = ctx.input(|i| i.time);
+        self.rebuild(now, false);
+        ctx.request_repaint();
+    }
+
     fn tier(&self) -> Tier {
         self.licence.tier()
     }
@@ -421,7 +451,7 @@ impl App {
             Err(std::sync::mpsc::TryRecvError::Empty) => {}
             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                 self.elevation = None;
-                self.watch = Watch::NeedsAdmin("Windows did not answer the permission request.".into());
+                self.watch = Watch::NeedsAdmin(s().e_no_answer.into());
             }
         }
     }
@@ -536,12 +566,15 @@ impl App {
         let site = view::endpoint_label(&cipher_watch_engine::store::Endpoint::of(f));
         self.toast = Some(Toast {
             kind: ToastKind::Alert(RowKey::App(key)),
-            text: format!("{} just made an exposed connection to {site}.", id.name),
+            text: fill(s().alert_text, &[("app", &view::display_name(&id.name)), ("site", &site)]),
         });
         let focused = ctx.input(|i| i.viewport().focused).unwrap_or(true);
         if (self.hidden || !focused) && self.shots.is_none() {
             if let Some(tray) = &self.tray {
-                tray.notify("Exposed connection", &format!("{} just made an exposed connection to {site}.", id.name));
+                tray.notify(
+                    s().alert_title,
+                    &fill(s().alert_text, &[("app", &view::display_name(&id.name)), ("site", &site)]),
+                );
             } else {
                 ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(
                     egui::UserAttentionType::Informational,
@@ -649,16 +682,18 @@ impl App {
         let scope = self.scope();
         let records = self.store.records(scope);
         let note = match scope {
-            Scope::Session => "Connections seen since Cipher Watch was opened.",
-            Scope::All => "All saved history.",
+            Scope::Session => s().note_session,
+            Scope::All => s().note_all,
         };
         let dir = crate::export::downloads_dir();
         self.toast = Some(match crate::export::write_reports(&dir, &records, &self.snap.overview, now_ms(), note) {
             Ok(path) => Toast {
-                text: format!(
-                    "Report saved as {} in {}, with a CSV copy beside it.",
-                    path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-                    dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+                text: fill(
+                    s().saved_text,
+                    &[
+                        ("file", &path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()),
+                        ("folder", &dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()),
+                    ],
                 ),
                 kind: ToastKind::Saved(path),
             },
@@ -678,7 +713,7 @@ impl App {
                     self.dirty = true;
                     self.wants_tray_sync = true;
                 }
-                Err(e) => self.licence_error = Some(format!("The key is valid but could not be saved: {e}.")),
+                Err(e) => self.licence_error = Some(fill(s().key_save_failed, &[("e", &e.to_string())])),
             },
             Err(e) => self.licence_error = Some(e.to_string()),
         }
@@ -728,10 +763,7 @@ impl App {
         if !self.told_about_tray
             && let Some(tray) = &self.tray
         {
-            tray.notify(
-                "Cipher Watch is still running",
-                "It carries on from the notification area. Right-click its icon to quit.",
-            );
+            tray.notify(s().tray_title, s().tray_body);
             self.told_about_tray = true;
         }
     }
@@ -776,10 +808,11 @@ impl App {
         }
         if let Some(tray) = &self.tray {
             let watching = matches!(self.watch, Watch::Running(_));
+            let t = s();
             let tip = match &self.watch {
-                Watch::Running(_) if self.is_demo() => "Cipher Watch - showing sample data",
-                Watch::Running(_) => "Cipher Watch - watching",
-                Watch::Paused => "Cipher Watch - paused",
+                Watch::Running(_) if self.is_demo() => t.tip_sample,
+                Watch::Running(_) => t.tip_watching,
+                Watch::Paused => t.tip_paused,
                 _ => "Cipher Watch",
             };
             tray.set_state(tip, watching);

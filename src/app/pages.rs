@@ -6,6 +6,7 @@ use eframe::egui::{self, RichText, Sense, vec2};
 
 use super::{App, Page, ToastKind, Watch};
 use crate::capture::SourceKind;
+use crate::i18n::{Lang, fill, s};
 use crate::licence::{self, Feature};
 use crate::theme::{self, Icon, Palette};
 use crate::view::{ListKind, RowKey};
@@ -16,20 +17,10 @@ const BUY_URL: &str = "https://cipherwatch.highbough.org/buy";
 
 /// The three beats of the first run: what it looks for, why Windows asks,
 /// then live results.
-const BEATS: [(&str, &str); 3] = [
-    (
-        "It reads how each connection starts",
-        "Every app's connection begins with a handshake that picks the encryption. Cipher Watch reads only that part, rates it, and never decrypts, blocks or uploads anything.",
-    ),
-    (
-        "Windows asks for permission each time you start watching",
-        "Reading network traffic needs administrator rights, so Windows shows a prompt when you start watching. Nothing is installed and no driver is added.",
-    ),
-    (
-        "Results appear as apps connect",
-        "Each app shows up with a plain verdict a few seconds after it goes online, with the reasons and what you can do.",
-    ),
-];
+fn beats() -> [(&'static str, &'static str); 3] {
+    let t = s();
+    [(t.beat1_title, t.beat1_body), (t.beat2_title, t.beat2_body), (t.beat3_title, t.beat3_body)]
+}
 
 impl App {
     pub(super) fn first_run(&mut self, ui: &mut egui::Ui) {
@@ -42,7 +33,7 @@ impl App {
                 theme::paint_motif(ui.painter(), r.center() + vec2(0.0, 6.0), 1.25, p);
                 ui.add_space(20.0);
                 ui.vertical(|ui| {
-                    theme::section_label(ui, "How it works", p);
+                    theme::section_label(ui, s().how_it_works, p);
                     ui.add_space(4.0);
                     // The second beat is where the user is: the next thing
                     // that happens is Windows' prompt.
@@ -50,7 +41,7 @@ impl App {
                         Watch::NeedsAdmin(_) => 2,
                         _ => 1,
                     };
-                    for (i, (title, body)) in BEATS.iter().enumerate() {
+                    for (i, (title, body)) in beats().iter().enumerate() {
                         ui.horizontal_top(|ui| {
                             let (r, _) = ui.allocate_exact_size(vec2(30.0, 28.0), Sense::hover());
                             theme::step_badge(ui.painter(), r.center(), i + 1, i + 1 == active, p);
@@ -66,14 +57,14 @@ impl App {
                     }
                     ui.horizontal(|ui| {
                         ui.add_space(40.0);
-                        ui.label(RichText::new("Want to look around first?").font(theme::body()).color(p.muted));
-                        demo = theme::text_link(ui, "Try it with sample data", p).clicked();
+                        ui.label(RichText::new(s().look_around).font(theme::body()).color(p.muted));
+                        demo = theme::text_link(ui, s().try_sample, p).clicked();
                     });
                 });
             });
         });
         ui.add_space(theme::GAP);
-        preview(ui, "Your apps will appear here, each with a plain verdict.", p);
+        preview(ui, s().preview_first, p);
         if demo {
             let ctx = ui.ctx().clone();
             self.start(&ctx, SourceKind::Demo);
@@ -90,32 +81,19 @@ impl App {
                 theme::paint_motif(ui.painter(), r.center() + vec2(0.0, 6.0), 1.25, p);
                 ui.add_space(20.0);
                 ui.vertical(|ui| {
-                    ui.label(RichText::new("Cipher Watch is ready").font(theme::title()).color(p.text));
-                    ui.add(
-                        egui::Label::new(
-                            RichText::new(
-                                "Open a website, check your email or start an app that goes online. Each one appears here with a verdict as soon as its first connection is seen.",
-                            )
-                            .font(theme::body())
-                            .color(p.muted),
-                        )
-                        .wrap(),
-                    );
+                    ui.label(RichText::new(s().waiting_title).font(theme::title()).color(p.text));
+                    ui.add(egui::Label::new(RichText::new(s().waiting_body).font(theme::body()).color(p.muted)).wrap());
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
                         let (r, _) = ui.allocate_exact_size(vec2(16.0, 18.0), Sense::hover());
                         theme::paint_icon(ui.painter(), r.center(), Icon::Info, p.muted);
-                        ui.label(
-                            RichText::new("Connections that were already open are rated when they reconnect.")
-                                .font(theme::small())
-                                .color(p.muted),
-                        );
+                        ui.label(RichText::new(s().waiting_note).font(theme::small()).color(p.muted));
                     });
                 });
             });
         });
         ui.add_space(theme::GAP);
-        preview(ui, "Apps appear here as they connect.", p);
+        preview(ui, s().preview_waiting, p);
     }
 
     pub(super) fn toast_ui(&mut self, ui: &mut egui::Ui) {
@@ -153,16 +131,16 @@ impl App {
                 ui.label(RichText::new(&toast.text).font(theme::body()).color(p.text));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let close = theme::icon_button(ui, Icon::Close, p);
-                    close.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Dismiss"));
+                    close.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, s().dismiss));
                     theme::show_focus(ui, &close, 14, p);
                     dismiss = close.clicked();
                     match &toast.kind {
                         ToastKind::Alert(key) => {
-                            if theme::text_link(ui, "Show me", p).clicked() {
+                            if theme::text_link(ui, s().show_me, p).clicked() {
                                 show = Some(key.clone());
                             }
                         }
-                        ToastKind::Saved(_) => reveal = theme::text_link(ui, "Show in folder", p).clicked(),
+                        ToastKind::Saved(_) => reveal = theme::text_link(ui, s().show_in_folder, p).clicked(),
                         ToastKind::Problem => {}
                     }
                 });
@@ -189,7 +167,7 @@ impl App {
     /// and a place to paste a key; nothing urgent, no countdowns.
     pub(super) fn pro_page(&mut self, ui: &mut egui::Ui) {
         let p = theme::palette(ui.ctx());
-        if theme::text_link(ui, "Back to your connections", p).clicked() {
+        if theme::text_link(ui, s().back, p).clicked() {
             self.page = Page::Main;
             self.licence_error = None;
         }
@@ -206,25 +184,26 @@ impl App {
                 ui.set_width(width);
                 ui.label(RichText::new("Cipher Watch Pro").font(theme::title()).color(p.text));
                 let is_pro = self.licence.tier() == licence::Tier::Pro;
+                let t = s();
                 let state = match &self.licence {
-                    licence::State::Free => "You are using the free version. The live view stays free.".to_owned(),
-                    licence::State::Pro { expires: None } => "Pro is unlocked on this PC.".to_owned(),
-                    licence::State::Pro { expires: Some(d) } => format!("Pro is unlocked on this PC until {d}."),
-                    licence::State::Expired { on } => format!("Your Pro key expired on {on}. The live view stays free."),
-                    licence::State::Invalid => "The saved key is not valid any more. Paste it again below.".to_owned(),
+                    licence::State::Free => t.pro_free.to_owned(),
+                    licence::State::Pro { expires: None } => t.pro_unlocked.to_owned(),
+                    licence::State::Pro { expires: Some(d) } => fill(t.pro_unlocked_until, &[("date", &d.to_string())]),
+                    licence::State::Expired { on } => fill(t.pro_expired, &[("date", &on.to_string())]),
+                    licence::State::Invalid => t.pro_invalid.to_owned(),
                 };
                 ui.label(RichText::new(state).font(theme::body()).color(p.muted));
                 ui.add_space(theme::GAP);
                 theme::card(p).inner_margin(egui::Margin::symmetric(20, 16)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    theme::section_label(ui, "What Pro adds", p);
+                    theme::section_label(ui, s().what_pro_adds, p);
                     ui.add_space(2.0);
                     for (icon, text) in [
-                        (Icon::History, "History that stays between sessions"),
-                        (Icon::Bell, "An alert when an app makes a new exposed connection"),
-                        (Icon::Download, "A report of every connection, as HTML and CSV"),
-                        (Icon::Certificate, "Certificate details for each server"),
-                        (Icon::Tray, "Watching from the notification area"),
+                        (Icon::History, s().pro_history),
+                        (Icon::Bell, s().pro_alerts),
+                        (Icon::Download, s().pro_report),
+                        (Icon::Certificate, s().pro_certs),
+                        (Icon::Tray, s().pro_tray),
                     ] {
                         ui.horizontal(|ui| {
                             let (r, _) = ui.allocate_exact_size(vec2(28.0, 26.0), Sense::hover());
@@ -248,9 +227,9 @@ impl App {
                         ui.horizontal(|ui| {
                             let (r, _) = ui.allocate_exact_size(vec2(18.0, 20.0), Sense::hover());
                             theme::paint_icon(ui.painter(), r.center(), Icon::Key, p.muted);
-                            ui.label(RichText::new("Your key is saved on this PC.").font(theme::body()).color(p.text));
+                            ui.label(RichText::new(s().key_saved).font(theme::body()).color(p.text));
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                if theme::secondary(ui, "Remove key", p).clicked() {
+                                if theme::secondary(ui, s().remove_key, p).clicked() {
                                     self.remove_key();
                                 }
                             });
@@ -258,18 +237,16 @@ impl App {
                         return;
                     }
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new("No key yet?").font(theme::body()).color(p.text));
-                        if theme::text_link(ui, "Buy Pro", p).on_hover_text(BUY_URL).clicked() {
+                        ui.label(RichText::new(s().no_key_yet).font(theme::body()).color(p.text));
+                        if theme::text_link(ui, s().buy_pro, p).on_hover_text(BUY_URL).clicked() {
                             ui.ctx().open_url(egui::OpenUrl::new_tab(BUY_URL));
                         }
                         ui.label(
-                            RichText::new("Opens a secure Stripe checkout in your browser. The key appears after payment.")
-                                .font(theme::small())
-                                .color(p.muted),
+                            RichText::new(s().buy_note).font(theme::small()).color(p.muted),
                         );
                     });
                     ui.add_space(8.0);
-                    theme::section_label(ui, "Licence key", p);
+                    theme::section_label(ui, s().licence_key, p);
                     let edit = ui.add(
                         egui::TextEdit::multiline(&mut self.licence_text)
                             .desired_rows(3)
@@ -278,7 +255,7 @@ impl App {
                             .text_color(p.text)
                             .background_color(p.bg)
                             .margin(egui::Margin::symmetric(10, 8))
-                            .hint_text(RichText::new("Paste the key from your email. It starts with CW1-").color(p.muted)),
+                            .hint_text(RichText::new(s().key_hint).color(p.muted)),
                     );
                     if edit.changed() {
                         self.licence_error = None;
@@ -289,13 +266,11 @@ impl App {
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
                         let ready = !self.licence_text.trim().is_empty();
-                        if theme::primary_action(ui, Some(Icon::Key), "Unlock Pro", ready, p).clicked() {
+                        if theme::primary_action(ui, Some(Icon::Key), s().unlock_pro, ready, p).clicked() {
                             self.unlock();
                         }
                         ui.add_space(8.0);
-                        ui.label(
-                            RichText::new("Checked on this PC. Nothing is sent anywhere.").font(theme::small()).color(p.muted),
-                        );
+                        ui.label(RichText::new(s().checked_locally).font(theme::small()).color(p.muted));
                     });
                 });
             });
@@ -310,23 +285,24 @@ impl App {
             ui.set_width(ui.available_width());
             ui.columns(2, |cols| {
                 let ui = &mut cols[0];
-                theme::section_label(ui, "Watching", p);
-                let label = RichText::new("Check certificate types").font(theme::body()).color(p.text);
+                let t = s();
+                theme::section_label(ui, t.opt_watching, p);
+                let label = RichText::new(t.opt_certs).font(theme::body()).color(p.text);
                 if theme::check(ui, &mut self.settings.probe_certificates, label, p)
-                    .on_hover_text("Opens a second, short connection to a server your PC already uses, to read which kind of key it proves itself with.")
+                    .on_hover_text(t.opt_certs_tip)
                     .changed()
                 {
                     super::apply_probe_setting(self.settings.probe_certificates);
                     self.save();
                 }
                 let alerts_ok = self.allows(Feature::Alerts);
-                let (pro, changed) = pro_check(ui, &mut self.settings.alerts, "Alert me about new exposed connections", alerts_ok, p);
+                let (pro, changed) = pro_check(ui, &mut self.settings.alerts, t.opt_alerts, alerts_ok, p);
                 open_pro |= pro;
                 let tray_ok = self.allows(Feature::BackgroundTray);
-                let text = "Keep watching in the notification area when closed";
+                let text = t.opt_tray;
                 let (pro, changed_tray) = pro_check(ui, &mut self.settings.run_in_tray, text, tray_ok, p);
                 open_pro |= pro;
-                let text = "Start with Windows, in the notification area";
+                let text = t.opt_start;
                 let (pro, changed_start) = pro_check(ui, &mut self.settings.start_with_windows, text, tray_ok, p);
                 open_pro |= pro;
                 // Starting with Windows means starting in the tray.
@@ -350,26 +326,26 @@ impl App {
                 }
 
                 let ui = &mut cols[1];
-                theme::section_label(ui, "History", p);
+                theme::section_label(ui, t.opt_history, p);
                 if !self.allows(Feature::History) {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new("Only this session is kept.").font(theme::body()).color(p.muted));
+                        ui.label(RichText::new(t.opt_only_session).font(theme::body()).color(p.muted));
                         open_pro |= theme::pro_tag(ui, p).interact(Sense::click()).clicked();
                     });
                 } else if self.confirm_clear {
-                    ui.label(RichText::new("Remove every saved connection from this PC?").font(theme::body()).color(p.text));
+                    ui.label(RichText::new(t.opt_remove_q).font(theme::body()).color(p.text));
                     ui.horizontal(|ui| {
-                        if theme::secondary(ui, "Remove history", p).clicked() {
+                        if theme::secondary(ui, t.opt_remove, p).clicked() {
                             self.clear_history(now);
                             self.confirm_clear = false;
                         }
-                        if theme::text_link(ui, "Keep it", p).clicked() {
+                        if theme::text_link(ui, t.opt_keep, p).clicked() {
                             self.confirm_clear = false;
                         }
                     });
                 } else {
-                    ui.label(RichText::new("Saved on this PC only.").font(theme::body()).color(p.muted));
-                    if theme::secondary(ui, "Clear history", p).clicked() {
+                    ui.label(RichText::new(t.opt_saved_here).font(theme::body()).color(p.muted));
+                    if theme::secondary(ui, t.opt_clear, p).clicked() {
                         self.confirm_clear = true;
                     }
                 }
@@ -385,27 +361,45 @@ impl App {
         let p = theme::palette(ui.ctx());
         ui.horizontal(|ui| {
             let mut auto_update = self.settings.auto_update;
-            let label = RichText::new("Automatically update").font(theme::small()).color(p.muted);
+            let t = s();
+            let label = RichText::new(t.auto_update).font(theme::small()).color(p.muted);
             if theme::check(ui, &mut auto_update, label, p)
-                .on_hover_text("Checks for new versions about once a day and installs them in the background.")
+                .on_hover_text(t.auto_update_tip)
                 .changed()
             {
                 self.settings.auto_update = auto_update;
                 self.save();
             }
             ui.add_space(8.0);
-            if self.page == Page::Main && theme::disclosure(ui, "More options", self.options_open, p).clicked() {
+            if self.page == Page::Main && theme::disclosure(ui, t.more_options, self.options_open, p).clicked() {
                 self.options_open = !self.options_open;
                 self.confirm_clear = false;
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // The language picker sits at the far right; the version
+                // and the Pro link follow it leftwards.
+                let mut chosen = self.lang;
+                egui::ComboBox::from_id_salt("language")
+                    .selected_text(RichText::new(self.lang.name()).font(theme::small()))
+                    .show_ui(ui, |ui| {
+                        for lang in Lang::ALL {
+                            ui.selectable_value(&mut chosen, lang, lang.name());
+                        }
+                    })
+                    .response
+                    .on_hover_text(t.language);
+                if chosen != self.lang {
+                    let ctx = ui.ctx().clone();
+                    self.set_language(chosen, &ctx);
+                }
+                ui.add_space(8.0);
                 ui.label(RichText::new(format!("v{}", self.version)).font(theme::small()).color(p.muted));
                 ui.add_space(8.0);
                 if self.licence.tier() == licence::Tier::Pro {
                     if theme::text_link(ui, "Pro", p).clicked() {
                         self.page = Page::Pro;
                     }
-                } else if self.page == Page::Main && theme::text_link(ui, "Unlock Pro", p).clicked() {
+                } else if self.page == Page::Main && theme::text_link(ui, t.unlock_pro, p).clicked() {
                     self.page = Page::Pro;
                 }
             });

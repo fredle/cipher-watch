@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use cipher_watch_engine::model::Verdict;
 use cipher_watch_engine::store::Record;
 
+use crate::i18n::{fill, lang, s};
 use crate::theme::Mark;
 use crate::view::{Overview, advice, endpoint_label, mark_of, so_what, technical, Target};
 
@@ -69,33 +70,36 @@ fn civil(days: u64) -> (i64, u32, u32) {
     (y, m, d)
 }
 
-const COLUMNS: [&str; 14] = [
-    "App",
-    "Program path",
-    "Site or server",
-    "Port",
-    "Address",
-    "Verdict",
-    "Reason",
-    "What you can do",
-    "Technical detail",
-    "Server key",
-    "Connections",
-    "First seen",
-    "Last seen",
-    "Protocol",
-];
+fn columns() -> [&'static str; 14] {
+    let t = s();
+    [
+        t.col_app,
+        t.col_path,
+        t.col_site,
+        t.col_port,
+        t.col_address,
+        t.col_verdict,
+        t.col_reason,
+        t.col_todo,
+        t.col_tech,
+        t.col_key,
+        t.col_connections,
+        t.col_first,
+        t.col_last,
+        t.col_protocol,
+    ]
+}
 
 fn fields(r: &Record) -> [String; 14] {
     let f = &r.finding;
     [
-        r.app.name.clone(),
+        crate::view::display_name(&r.app.name),
         r.app.path.clone().unwrap_or_default(),
         r.endpoint.host.clone(),
         r.endpoint.port.to_string(),
         f.remote.ip().to_string(),
         mark_of(f).label().to_owned(),
-        f.reasons.first().cloned().unwrap_or_default(),
+        f.reasons.first().map(|r| crate::i18n::reason(r)).unwrap_or_default(),
         advice(f, Target::App).to_owned(),
         technical(f),
         f.auth.as_ref().map(|a| a.label.clone()).unwrap_or_default(),
@@ -107,7 +111,7 @@ fn fields(r: &Record) -> [String; 14] {
 }
 
 pub fn csv(records: &[&Record]) -> String {
-    let mut out = COLUMNS.iter().map(|c| csv_field(c)).collect::<Vec<_>>().join(",");
+    let mut out = columns().iter().map(|c| csv_field(c)).collect::<Vec<_>>().join(",");
     out.push_str("\r\n");
     for r in records {
         let line: Vec<String> = fields(r).iter().map(|f| csv_field(f)).collect();
@@ -142,27 +146,28 @@ pub fn html(records: &[&Record], overview: &Overview, generated_ms: u64, scope_n
         let v = f.verdict;
         rows.push_str(&format!(
             "<tr><td>{app}</td><td>{site}</td><td><span class=\"v {class}\">{label}</span></td><td>{reason}<div class=\"todo\">{todo}</div><div class=\"tech\">{tech}</div></td><td class=\"n\">{count}</td><td>{last}</td></tr>\n",
-            app = html_escape(&r.app.name),
+            app = html_escape(&crate::view::display_name(&r.app.name)),
             site = html_escape(&endpoint_label(&r.endpoint)),
             class = verdict_class(v),
             label = mark_of(f).label(),
-            reason = html_escape(f.reasons.first().map_or(so_what(v), String::as_str)),
+            reason = html_escape(&f.reasons.first().map_or_else(|| so_what(v).to_owned(), |r| crate::i18n::reason(r))),
             todo = html_escape(advice(f, Target::App)),
             tech = html_escape(&technical(f)),
             count = r.count,
             last = html_escape(&date_time(f.last_seen)),
         ));
     }
+    let t = s();
     let [safe, fine, exposed, unknown] = overview.counts;
     let already_open = if overview.already_open > 0 {
-        format!("<div><b>{}</b>already open before watching</div>", overview.already_open)
+        format!("<div><b>{}</b>{}</div>", overview.already_open, html_escape(s().leg_already_open))
     } else {
         String::new()
     };
     format!(
         r#"<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cipher Watch report {date}</title>
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
 <style>
 :root {{ color-scheme: light dark; --text:#1a1c22; --muted:#5f6471; --bg:#f5f6f8; --card:#fff; --line:#e2e5eb;
   --safe:#17794a; --safe-bg:#e5f4ec; --fine:#1e6487; --fine-bg:#e3f0f6; --bad:#c0302e; --bad-bg:#fcebea; --unk-bg:#e9ebf0; }}
@@ -187,18 +192,28 @@ td.n {{ text-align:right; }}
 </style></head>
 <body><main>
 <h1>{headline}</h1>
-<p class="meta">Cipher Watch report, {generated}. {scope}</p>
-<div class="counts"><div><b>{safe}</b>quantum safe</div><div><b>{fine}</b>fine today</div><div><b>{exposed}</b>exposed</div><div><b>{unknown}</b>not rated</div>{already_open}</div>
+<p class="meta">{meta}</p>
+<div class="counts"><div><b>{safe}</b>{l_safe}</div><div><b>{fine}</b>{l_fine}</div><div><b>{exposed}</b>{l_exposed}</div><div><b>{unknown}</b>{l_unknown}</div>{already_open}</div>
 <div class="wrap"><table>
-<thead><tr><th>App</th><th>Site or server</th><th>Verdict</th><th>Why, and what you can do</th><th>Connections</th><th>Last seen</th></tr></thead>
+<thead><tr><th>{c_app}</th><th>{c_site}</th><th>{c_verdict}</th><th>{c_why}</th><th>{c_conn}</th><th>{c_last}</th></tr></thead>
 <tbody>
 {rows}</tbody></table></div>
 </main></body></html>
 "#,
-        date = date(generated_ms),
+        lang = lang().code(),
+        title = html_escape(&fill(t.rpt_title, &[("date", &date(generated_ms))])),
         headline = html_escape(&overview.headline),
-        generated = html_escape(&date_time(generated_ms)),
-        scope = html_escape(scope_note),
+        meta = html_escape(&fill(t.rpt_meta, &[("when", &date_time(generated_ms)), ("scope", scope_note)])),
+        l_safe = html_escape(t.leg_quantum_safe),
+        l_fine = html_escape(t.leg_fine_today),
+        l_exposed = html_escape(t.leg_exposed),
+        l_unknown = html_escape(t.leg_not_rated),
+        c_app = html_escape(t.col_app),
+        c_site = html_escape(t.col_site),
+        c_verdict = html_escape(t.col_verdict),
+        c_why = html_escape(t.col_why),
+        c_conn = html_escape(t.col_connections),
+        c_last = html_escape(t.col_last),
     )
 }
 
@@ -226,7 +241,9 @@ pub fn free_name(dir: &Path, stem: &str, ext: &str) -> PathBuf {
 /// Writes both reports; returns the HTML report's path, or a sentence.
 pub fn write_reports(dir: &Path, records: &[&Record], overview: &Overview, now_ms: u64, scope_note: &str) -> Result<PathBuf, String> {
     let stem = format!("Cipher Watch report {}", date(now_ms));
-    let fail = |e: std::io::Error| format!("The report could not be saved in {}: {e}.", dir.display());
+    let fail = |e: std::io::Error| {
+        fill(s().e_report_save, &[("dir", &dir.display().to_string()), ("e", &e.to_string())])
+    };
     std::fs::create_dir_all(dir).map_err(fail)?;
     let html_path = free_name(dir, &stem, "html");
     let csv_path = html_path.with_extension("csv");

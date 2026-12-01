@@ -14,6 +14,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use cipher_watch_engine::model::Verdict;
+
+use crate::i18n::Lang;
 use eframe::egui::{
     self, Color32, CornerRadius, FontFamily, FontId, Pos2, Rect, Sense, Shape, Stroke,
     StrokeKind, TextStyle, Theme, Vec2, pos2, vec2,
@@ -225,17 +227,22 @@ pub fn apply(ctx: &egui::Context) {
 /// Uses Windows' Segoe UI for the interface, so the app looks at home, with
 /// Windows' East Asian fonts behind it so file names in any script show.
 /// egui's built-in fonts stay as the last fallback.
-pub fn install_fonts(ctx: &egui::Context) {
-    let fonts_dir = PathBuf::from(std::env::var("WINDIR").unwrap_or_else(|_| "C:\\Windows".into()))
+pub fn install_fonts(ctx: &egui::Context, languages: &[Lang]) {
+    let fonts_dir = PathBuf::from(std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into()))
         .join("Fonts");
     let mut fonts = egui::FontDefinitions::default();
-    let add = |fonts: &mut egui::FontDefinitions, file: &str| -> bool {
+    let add = |fonts: &mut egui::FontDefinitions, file: &str, shift: f32| -> bool {
+        if fonts.font_data.contains_key(file) {
+            return true;
+        }
         let Ok(bytes) = std::fs::read(fonts_dir.join(file)) else {
             return false;
         };
-        fonts
-            .font_data
-            .insert(file.to_owned(), Arc::new(egui::FontData::from_owned(bytes)));
+        let data = egui::FontData::from_owned(bytes).tweak(egui::FontTweak {
+            y_offset_factor: shift,
+            ..Default::default()
+        });
+        fonts.font_data.insert(file.to_owned(), Arc::new(data));
         true
     };
 
@@ -244,15 +251,28 @@ pub fn install_fonts(ctx: &egui::Context) {
         .get(&FontFamily::Proportional)
         .cloned()
         .unwrap_or_default();
-    if add(&mut fonts, "segoeui.ttf") {
+    if add(&mut fonts, "segoeui.ttf", 0.0) {
         regular.insert(0, "segoeui.ttf".to_owned());
     }
     let mut strong = regular.clone();
-    if add(&mut fonts, "seguisb.ttf") {
+    if add(&mut fonts, "seguisb.ttf", 0.0) {
         strong.insert(0, "seguisb.ttf".to_owned());
     }
+    for lang in languages {
+        // The shift puts mixed text ("3個", "chrome.exe") on one baseline:
+        // some of these fonts sit higher on the line than the Latin font.
+        let found = lang.system_fonts().iter().find(|(file, shift)| add(&mut fonts, file, *shift));
+        if let Some((file, _)) = found {
+            for list in [&mut regular, &mut strong] {
+                if !list.iter().any(|name| name == file) {
+                    list.push((*file).to_owned());
+                }
+            }
+        }
+    }
+    // Then general East Asian coverage, so app names in any script show.
     for file in ["YuGothR.ttc", "msyh.ttc", "malgun.ttf"] {
-        if add(&mut fonts, file) {
+        if add(&mut fonts, file, 0.0) && !regular.iter().any(|name| name == file) {
             regular.push(file.to_owned());
             strong.push(file.to_owned());
         }
@@ -661,11 +681,22 @@ impl From<Verdict> for Mark {
     }
 }
 
+/// A verdict's pill text in the language in use.
+pub fn verdict_label(v: Verdict) -> &'static str {
+    let t = crate::i18n::s();
+    match v {
+        Verdict::QuantumSafe => t.v_quantum_safe,
+        Verdict::FineToday => t.v_fine_today,
+        Verdict::Exposed => t.v_exposed,
+        Verdict::Unknown => t.v_unknown,
+    }
+}
+
 impl Mark {
     pub fn label(self) -> &'static str {
         match self {
-            Mark::Verdict(v) => v.label(),
-            Mark::AlreadyOpen => "Already open",
+            Mark::Verdict(v) => verdict_label(v),
+            Mark::AlreadyOpen => crate::i18n::s().v_already_open,
         }
     }
 

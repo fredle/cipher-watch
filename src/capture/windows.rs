@@ -123,7 +123,7 @@ pub fn start(
         std::thread::Builder::new()
             .name(format!("capture-{name}"))
             .spawn(f)
-            .map_err(|e| StartError::Other(format!("Cipher Watch couldn't start watching ({e}).")))
+            .map_err(|e| StartError::Other(crate::i18n::fill(crate::i18n::s().e_start_failed, &[("e", &e.to_string())])))
     };
 
     let mut threads: Vec<JoinHandle<()>> = Vec::new();

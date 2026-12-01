@@ -11,6 +11,7 @@ mod app;
 mod capture;
 mod desktop;
 mod export;
+mod i18n;
 mod licence;
 mod settings;
 mod shots;

@@ -5,6 +5,7 @@ use cipher_watch_engine::model::Verdict;
 use eframe::egui::{self, Rect, RichText, Sense, Stroke, pos2, vec2};
 
 use super::{App, Page, Watch};
+use crate::i18n::{self, fill, s};
 use crate::licence::Feature;
 use crate::theme::{self, Icon, Mark, Palette};
 use crate::view::{self, Detail, ListKind, Row, RowKey};
@@ -42,17 +43,18 @@ impl App {
     fn toolbar(&mut self, ui: &mut egui::Ui) {
         let p = theme::palette(ui.ctx());
         let now = ui.input(|i| i.time);
+        let t = s();
         ui.horizontal(|ui| {
             let selected = usize::from(self.kind == ListKind::Endpoints);
             // The Pro controls on the right need about 480 px; the switch
             // gives way first on a narrow window.
             let w = (ui.available_width() - 480.0).clamp(200.0, 280.0);
-            if let Some(i) = theme::segmented(ui, egui::Id::new("list-kind"), &["Apps", "Sites and servers"], selected, w, p) {
+            if let Some(i) = theme::segmented(ui, egui::Id::new("list-kind"), &[t.lbl_apps, t.lbl_sites_servers], selected, w, p) {
                 self.set_kind(if i == 1 { ListKind::Endpoints } else { ListKind::Apps }, now);
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let export_ok = self.allows(Feature::Export);
-                if theme::icon_text_button(ui, Icon::Download, "Export report", !export_ok, p).clicked() {
+                if theme::icon_text_button(ui, Icon::Download, t.export_report, !export_ok, p).clicked() {
                     if export_ok {
                         self.export();
                     } else {
@@ -65,7 +67,7 @@ impl App {
                     theme::pro_tag(ui, p);
                 }
                 let on = usize::from(self.settings.show_history && history_ok);
-                if let Some(i) = theme::segmented(ui, egui::Id::new("scope"), &["This session", "All history"], on, 230.0, p) {
+                if let Some(i) = theme::segmented(ui, egui::Id::new("scope"), &[t.seg_session, t.seg_history], on, 230.0, p) {
                     if history_ok {
                         self.settings.show_history = i == 1;
                         self.save();
@@ -90,8 +92,8 @@ impl App {
             ui.horizontal(|ui| {
                 ui.add_space(6.0);
                 let hint = match self.kind {
-                    ListKind::Apps => "Search apps",
-                    ListKind::Endpoints => "Search sites, servers and apps",
+                    ListKind::Apps => s().search_apps,
+                    ListKind::Endpoints => s().search_sites,
                 };
                 let w = ui.available_width() - 6.0;
                 let search = theme::search_field(ui, &mut self.query, hint, w, p);
@@ -105,19 +107,20 @@ impl App {
             ui.horizontal(|ui| {
                 ui.add_space(10.0);
                 let total = self.rows().len();
-                let noun = match self.kind {
-                    ListKind::Apps => ("app", "apps"),
-                    ListKind::Endpoints => ("site or server", "sites and servers"),
+                let label = match self.kind {
+                    ListKind::Apps => s().lbl_apps,
+                    ListKind::Endpoints => s().lbl_sites_servers,
                 };
-                let count = if self.visible.len() == total {
-                    view::plural(total as u64, noun.0, noun.1)
+                let value = if self.visible.len() == total {
+                    total.to_string()
                 } else {
-                    format!("{} of {}", self.visible.len(), view::plural(total as u64, noun.0, noun.1))
+                    fill(s().n_of, &[("a", &self.visible.len().to_string()), ("b", &total.to_string())])
                 };
+                let count = i18n::label_value(label, &value);
                 theme::section_label(ui, &count, p);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.add_space(6.0);
-                    let label = RichText::new("Exposed only").font(theme::small()).color(p.text);
+                    let label = RichText::new(s().exposed_only).font(theme::small()).color(p.text);
                     if theme::check(ui, &mut self.settings.exposed_only, label, p).changed() {
                         filter_changed = true;
                         self.save();
@@ -127,9 +130,9 @@ impl App {
             if self.visible.is_empty() {
                 ui.add_space(24.0);
                 let text = if self.settings.exposed_only && self.query.trim().is_empty() {
-                    "Nothing exposed here. Every connection so far is quantum safe or fine today."
+                    s().nothing_exposed
                 } else {
-                    "Nothing matches your search."
+                    s().nothing_matches
                 };
                 ui.horizontal(|ui| {
                     ui.add_space(12.0);
@@ -217,7 +220,7 @@ impl App {
 
     /// Shown when no row is selected: what each verdict means, with counts.
     fn verdict_guide(&self, ui: &mut egui::Ui, p: Palette) {
-        theme::section_label(ui, "What the verdicts mean", p);
+        theme::section_label(ui, s().guide_title, p);
         ui.add_space(4.0);
         let o = &self.snap.overview;
         let mut guide: Vec<(Mark, u64)> = vec![
@@ -234,11 +237,7 @@ impl App {
         for (v, n) in guide {
             ui.horizontal(|ui| {
                 theme::verdict_pill(ui, v, p);
-                ui.label(
-                    RichText::new(view::plural(n, "connection", "connections"))
-                        .font(theme::small())
-                        .color(p.muted),
-                );
+                ui.label(RichText::new(i18n::connections(n)).font(theme::small()).color(p.muted));
             });
             ui.add(egui::Label::new(RichText::new(view::so_what(v)).font(theme::body()).color(p.text)).wrap());
             ui.add_space(10.0);
@@ -247,18 +246,11 @@ impl App {
         ui.horizontal(|ui| {
             let (r, _) = ui.allocate_exact_size(vec2(16.0, 18.0), Sense::hover());
             theme::paint_icon(ui.painter(), r.center(), Icon::Info, p.muted);
-            let noun = match self.kind {
-                ListKind::Apps => "an app",
-                ListKind::Endpoints => "a site",
+            let text = match self.kind {
+                ListKind::Apps => s().select_app,
+                ListKind::Endpoints => s().select_site,
             };
-            ui.add(
-                egui::Label::new(
-                    RichText::new(format!("Select {noun} to see each connection and what you can do."))
-                        .font(theme::small())
-                        .color(p.muted),
-                )
-                .wrap(),
-            );
+            ui.add(egui::Label::new(RichText::new(text).font(theme::small()).color(p.muted)).wrap());
         });
     }
 }
@@ -357,7 +349,7 @@ fn detail_ui(ui: &mut egui::Ui, d: &Detail, icon: Option<&egui::TextureHandle>, 
         });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
             let close_btn = theme::icon_button(ui, Icon::Close, p);
-            close_btn.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Close details"));
+            close_btn.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, s().close_details));
             theme::show_focus(ui, &close_btn, 14, p);
             close = close_btn.clicked();
         });
@@ -371,7 +363,7 @@ fn detail_ui(ui: &mut egui::Ui, d: &Detail, icon: Option<&egui::TextureHandle>, 
     ui.add_space(4.0);
     advice_box(ui, d.advice, d.worst, p);
     ui.add_space(14.0);
-    theme::section_label(ui, "Connections", p);
+    theme::section_label(ui, s().lbl_connections, p);
     for (i, c) in d.conns.iter().enumerate() {
         if i > 0 {
             let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 9.0), Sense::hover());
@@ -395,14 +387,17 @@ fn detail_ui(ui: &mut egui::Ui, d: &Detail, icon: Option<&egui::TextureHandle>, 
         // a different exposed cause.
         if c.advice != d.advice && c.verdict == Verdict::Exposed {
             ui.add(
-                egui::Label::new(RichText::new(format!("What you can do: {}", c.advice)).font(theme::small()).color(p.text))
-                    .wrap(),
+                egui::Label::new(
+                    RichText::new(fill(s().what_you_can_do_inline, &[("text", c.advice)])).font(theme::small()).color(p.text),
+                )
+                .wrap(),
             );
         }
-        let times = view::plural(c.count, "connection", "connections");
+        let times = i18n::connections(c.count);
+        let last = fill(s().last_seen, &[("when", &c.when)]);
         ui.add(
             egui::Label::new(
-                RichText::new(format!("{}  \u{b7}  {times}, last {}", c.technical, c.when)).font(theme::small()).color(p.muted),
+                RichText::new(format!("{}  \u{b7}  {times}  \u{b7}  {last}", c.technical)).font(theme::small()).color(p.muted),
             )
             .wrap(),
         );
@@ -412,11 +407,11 @@ fn detail_ui(ui: &mut egui::Ui, d: &Detail, icon: Option<&egui::TextureHandle>, 
                 theme::paint_icon(ui.painter(), r.center(), Icon::Certificate, p.muted);
                 if pro {
                     ui.add(
-                        egui::Label::new(RichText::new(format!("Server key {label}. {note}")).font(theme::small()).color(p.muted))
+                        egui::Label::new(RichText::new(fill(s().server_key, &[("label", label), ("note", note)])).font(theme::small()).color(p.muted))
                             .wrap(),
                     );
                 } else {
-                    ui.label(RichText::new("Certificate details").font(theme::small()).color(p.muted));
+                    ui.label(RichText::new(s().cert_details).font(theme::small()).color(p.muted));
                     let tag = theme::pro_tag(ui, p).interact(Sense::click());
                     if tag.clicked() {
                         open_pro = true;
@@ -429,9 +424,7 @@ fn detail_ui(ui: &mut egui::Ui, d: &Detail, icon: Option<&egui::TextureHandle>, 
     if d.hidden > 0 {
         ui.add_space(6.0);
         ui.label(
-            RichText::new(format!("{} more not listed.", view::plural(d.hidden as u64, "kind of connection", "kinds of connection")))
-                .font(theme::small())
-                .color(p.muted),
+            RichText::new(fill(s().hidden_more, &[("n", &d.hidden.to_string())])).font(theme::small()).color(p.muted),
         );
     }
     (open_pro, close)
@@ -445,11 +438,11 @@ fn advice_box(ui: &mut egui::Ui, advice: &str, v: Verdict, p: Palette) {
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
             let (r, _) = ui.allocate_exact_size(vec2(16.0, 18.0), Sense::hover());
-            let icon = if advice == "Nothing to do." { Icon::Check } else { Icon::Info };
+            let icon = if advice == s().nothing_to_do { Icon::Check } else { Icon::Info };
             theme::paint_icon(ui.painter(), r.center(), icon, if v == Verdict::Exposed { fg } else { p.muted });
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 2.0;
-                ui.label(RichText::new("What you can do").font(theme::small_strong()).color(p.text));
+                ui.label(RichText::new(s().what_you_can_do).font(theme::small_strong()).color(p.text));
                 ui.add(egui::Label::new(RichText::new(advice).font(theme::body()).color(p.text)).wrap());
             });
         });

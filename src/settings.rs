@@ -39,6 +39,9 @@ pub struct Settings {
     /// The first-run story has been seen and watching started once.
     #[serde(default)]
     pub has_watched: bool,
+    /// Display language; `None` follows Windows.
+    #[serde(default)]
+    pub language: Option<crate::i18n::Lang>,
 }
 
 fn default_true() -> bool {
@@ -58,6 +61,7 @@ impl Default for Settings {
             exposed_only: false,
             show_history: false,
             has_watched: false,
+            language: None,
         }
     }
 }
@@ -107,6 +111,7 @@ mod tests {
             exposed_only: true,
             show_history: true,
             has_watched: true,
+            language: Some(crate::i18n::Lang::ZhHant),
         };
         let json = serde_json::to_string(&s).unwrap();
         assert_eq!(parse(&json), Some(s));
