@@ -12,6 +12,16 @@ results on your PC, and sends nothing about you anywhere. It has no account
 and no telemetry. The only server of the publisher's is the licence server
 that issues Pro keys to people who buy one (see "Buying Pro" below).
 
+## Cipher Watch for Mac
+
+Everything below about what is read, what is not done and your data applies to the Mac edition too, with these differences.
+
+- **How it watches.** The Mac app installs a network filter (a macOS system extension) that you allow in System Settings. The filter sees the first bytes of each connection, passes every connection through unchanged, and hands the handshake facts to the app. It does not decrypt, block, slow or change any traffic.
+- **Where results are kept.** In memory, and in your Mac's Application Support folder (`Cipher Watch`) for your settings and history. Nothing is sent to the publisher or anyone else.
+- **Network calls the app makes itself.** One kind: an optional certificate probe, a second connection to a server your Mac has already contacted, to read that server's public certificate type. It is on by default and can be switched off in Settings. The Mac App Store edition makes no update check (the App Store provides updates) and has no licence key or purchase: all features are included.
+- **No accounts, no analytics, no ads.** The app collects no data about you.
+- **Removing it.** Use Remove filter in Settings, then drag the app to the Bin. Delete the `Cipher Watch` folder in Application Support to remove saved history.
+
 ## What the app reads
 
 When you click **Start watching**, the app reads the opening handshake of the
