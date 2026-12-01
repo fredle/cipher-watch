@@ -78,7 +78,7 @@ Security, subcategory Personal Security (set in Partner Center on 2026-11-30).
 
 Stored on your PC, in `%LOCALAPPDATA%\CipherWatch`: your settings, your licence key if you enter one, and (Pro) the history of findings. A finding is the app name, the server name and address, the protocol, the key exchange and the verdict. Nothing is stored in the free live view beyond the current session. Packet contents are not stored; only handshake facts are read.
 
-Network calls the app makes itself: (1) an update check about once a day against GitHub Releases, which carries no information about you; (2) an optional certificate probe, a second connection to a server your PC has already contacted, to read that server's public certificate type. The probe is on by default and can be switched off.
+Network calls the app makes itself: (1) an update check about once a day against the publisher's download server (dl.highbough.org), which carries no information about you; (2) an optional certificate probe, a second connection to a server your PC has already contacted, to read that server's public certificate type. The probe is on by default and can be switched off.
 
 The licence key is verified offline on your PC. No accounts, no telemetry, no analytics, no ads. Nothing captured is uploaded. Full policy: https://cipherwatch.highbough.org/privacy
 
