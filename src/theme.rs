@@ -562,9 +562,21 @@ pub fn segmented(
     width: f32,
     p: Palette,
 ) -> Option<usize> {
+    let n = labels.len().max(1) as f32;
+    // Equal cells, each wide enough for its longest label, so a long
+    // translation widens the track instead of being cut short.
+    let longest = labels
+        .iter()
+        .map(|l| {
+            ui.painter()
+                .layout_no_wrap(l.to_string(), FontId::new(13.5, semibold()), p.text)
+                .size()
+                .x
+        })
+        .fold(0.0, f32::max);
+    let width = width.max(n * (longest + 16.0) + 6.0);
     let (rect, _) = ui.allocate_exact_size(vec2(width, CONTROL_HEIGHT), Sense::hover());
     ui.painter().rect_filled(rect, CONTROL_RADIUS, p.track);
-    let n = labels.len().max(1) as f32;
     let inner = rect.shrink(3.0);
     let seg_w = inner.width() / n;
     let slide = ui.ctx().animate_value_with_time(id, selected as f32, anim(ui.ctx(), 0.18));
