@@ -7,6 +7,9 @@ import { join } from 'node:path';
 /** The newest signed installer, kept at a fixed name in the R2 update feed. */
 export const LATEST_INSTALLER = 'https://dl.highbough.org/cipher-watch/updates/CipherWatch-win-Setup.exe';
 
+/** The notarized Mac disk image, hosted on R2. Bump the version folder when a new one is uploaded. */
+export const MAC_INSTALLER = 'https://dl.highbough.org/cipher-watch-mac/0.1.0/CipherWatch-Mac.dmg';
+
 const PUBLIC_DIR = join(import.meta.dirname, '..', 'public');
 
 const TYPES: Record<string, string> = { '.png': 'image/png', '.webp': 'image/webp' };
@@ -77,9 +80,11 @@ export function productPage(o: PageOptions): string {
     <p class="lead">Cipher Watch reads the opening handshake of your PC's own connections and gives every app, and every site it talks to, a plain verdict: <b class="safe">quantum safe</b>, <b class="fine">fine today</b> or <b class="exposed">exposed</b>.</p>
     <div class="actions">
       <a class="button" href="/download">Download for Windows</a>
+      <a class="button" href="/download/mac">Download for Mac</a>
       ${store}
     </div>
     ${version}
+    <p class="small">Mac: macOS 14 or later, Apple silicon and Intel · notarized by Apple</p>
   </div>
   <img class="shot" src="/overview.webp" width="1100" height="738" alt="Cipher Watch showing 3 of 21 apps made exposed connections, with a three-part bar and a list of apps with verdicts">
 </section>

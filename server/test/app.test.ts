@@ -136,6 +136,10 @@ test('product page, download redirect and images', async () => {
     const dl = await fetch(`${base}/download`, { redirect: 'manual' });
     assert.equal(dl.status, 302);
     assert.match(dl.headers.get('location') ?? '', /^https:\/\/dl\.highbough\.org\/cipher-watch\/updates\/CipherWatch-win-Setup\.exe$/);
+    assert.match(text, /Download for Mac/);
+    const mac = await fetch(`${base}/download/mac`, { redirect: 'manual' });
+    assert.equal(mac.status, 302);
+    assert.match(mac.headers.get('location') ?? '', /CipherWatch-Mac.dmg$/);
     const icon = await fetch(`${base}/icon.png`);
     assert.equal(icon.status, 200);
     assert.equal(icon.headers.get('content-type'), 'image/png');
