@@ -135,7 +135,7 @@ test('product page, download redirect and images', async () => {
     assert.ok(!text.includes('Microsoft Store</a>'), 'no Store button until STORE_URL is set');
     const dl = await fetch(`${base}/download`, { redirect: 'manual' });
     assert.equal(dl.status, 302);
-    assert.match(dl.headers.get('location') ?? '', /releases\/latest\/download\/CipherWatch-win-Setup\.exe$/);
+    assert.match(dl.headers.get('location') ?? '', /^https:\/\/dl\.highbough\.org\/cipher-watch\/updates\/CipherWatch-win-Setup\.exe$/);
     const icon = await fetch(`${base}/icon.png`);
     assert.equal(icon.status, 200);
     assert.equal(icon.headers.get('content-type'), 'image/png');
@@ -160,5 +160,16 @@ test('organisations interest form stores a valid entry and refuses bad ones', as
     assert.equal((await fetch(`${base}/admin/interest`)).status, 401);
     const thanks = await (await fetch(`${base}/?interest=thanks`)).text();
     assert.match(thanks, /Thank you\. We will be in touch\./);
+  });
+});
+
+test('privacy policy page', async () => {
+  await withServer(async (base) => {
+    const res = await fetch(`${base}/privacy`);
+    assert.equal(res.status, 200);
+    const text = await res.text();
+    assert.match(text, /<h1>Cipher Watch privacy policy<\/h1>/);
+    assert.match(text, /mailto:support@highbough\.org/);
+    assert.ok(!text.includes('github.com'), 'policy no longer points at GitHub');
   });
 });

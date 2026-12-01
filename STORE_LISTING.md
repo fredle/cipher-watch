@@ -80,7 +80,7 @@ Stored on your PC, in `%LOCALAPPDATA%\CipherWatch`: your settings, your licence 
 
 Network calls the app makes itself: (1) an update check about once a day against GitHub Releases, which carries no information about you; (2) an optional certificate probe, a second connection to a server your PC has already contacted, to read that server's public certificate type. The probe is on by default and can be switched off.
 
-The licence key is verified offline on your PC. No accounts, no telemetry, no analytics, no ads. Nothing captured is uploaded. Full policy: https://github.com/fredle/cipher-watch/blob/main/PRIVACY.md
+The licence key is verified offline on your PC. No accounts, no telemetry, no analytics, no ads. Nothing captured is uploaded. Full policy: https://cipherwatch.highbough.org/privacy
 
 ## Screenshots
 

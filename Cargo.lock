@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "cipher_watch"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "cipher_watch_engine",
  "ed25519-dalek",

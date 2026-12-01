@@ -7,14 +7,18 @@ import { Store } from './store.ts';
 const port = Number(process.env.PORT ?? 8080);
 const keyFile = process.env.LICENCE_KEY_FILE ?? '/run/secrets/licence-signing.key';
 
-// The newest release's version for the product page, refreshed hourly.
+// The newest release's version for the product page, read from the R2 update
+// feed (the GitHub repo is private) and refreshed hourly.
 let latestVersion = '';
 async function refreshVersion(): Promise<void> {
   try {
-    const res = await fetch('https://api.github.com/repos/fredle/cipher-watch/releases/latest', {
-      headers: { accept: 'application/vnd.github+json', 'user-agent': 'cipher-watch-licence-server' },
-    });
-    if (res.ok) latestVersion = String(((await res.json()) as { tag_name?: string }).tag_name ?? '').replace(/^v/, '');
+    const res = await fetch('https://dl.highbough.org/cipher-watch/updates/releases.win.json');
+    if (res.ok) {
+      const feed = (await res.json()) as { Assets?: { Version?: string; Type?: string }[] };
+      const versions = (feed.Assets ?? []).filter((a) => a.Type === 'Full' && a.Version).map((a) => a.Version!);
+      const newest = versions.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop();
+      if (newest) latestVersion = newest;
+    }
   } catch {
     // Keep the last known version.
   }

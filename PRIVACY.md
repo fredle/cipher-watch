@@ -1,10 +1,10 @@
 # Cipher Watch privacy policy
 
-Last updated: 30 November 2026
+Last updated: 1 December 2026
 
 Cipher Watch is published by FBL Consulting Ltd ("I", "the publisher").
 This policy is published at
-https://github.com/fredle/cipher-watch/blob/main/PRIVACY.md and in the app's
+https://cipherwatch.highbough.org/privacy and in the app's
 Microsoft Store listing.
 
 In short: Cipher Watch looks at your PC's own network connections, keeps the
@@ -48,10 +48,11 @@ None of this is sent to the publisher or to anyone else.
 There are exactly two kinds.
 
 1. **Update check.** When "Automatically update" is on, about once a day the
-   app asks GitHub Releases (github.com) whether a newer version exists, and
-   downloads it if so. The request contains no information about you or your
-   connections. GitHub may log your IP address as with any web request; see
-   GitHub's own privacy statement. You can turn this off in the app.
+   app asks the publisher's download server (dl.highbough.org, hosted on
+   Cloudflare R2) whether a newer version exists, and downloads it if so. The
+   request contains no information about you or your connections. The server
+   and Cloudflare may log your IP address as with any web request; see
+   Cloudflare's own privacy statement. You can turn this off in the app.
 2. **Certificate probe (optional).** For some connections the server's
    certificate is encrypted and cannot be read passively. The probe opens a
    second connection from your PC to a server your PC has already contacted,
@@ -126,4 +127,4 @@ address with a new date at the top.
 
 ## Contact
 
-Issues, questions and deletion requests: https://github.com/fredle/cipher-watch/issues
+Questions, support and deletion requests: support@highbough.org

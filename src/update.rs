@@ -1,14 +1,15 @@
-//! Self-update via GitHub Releases, using Velopack. Factory-owned: keep this
-//! file as-is unless the app needs install/uninstall hooks of its own.
+//! Self-update via Velopack from the download mirror on R2
+//! (dl.highbough.org/cipher-watch/updates), not GitHub Releases: the repo is
+//! private, so installed copies cannot read its releases.
 //!
 //! Only works on a build installed by Velopack - a `cargo run` dev build has
 //! no install root for `UpdateManager` to find, and every function here
 //! quietly does nothing in that case.
 
-use velopack::sources::GithubSource;
+use velopack::sources::HttpSource;
 use velopack::{UpdateCheck, UpdateInfo, UpdateManager, VelopackApp};
 
-const REPO_URL: &str = env!("CARGO_PKG_REPOSITORY");
+const FEED_URL: &str = "https://dl.highbough.org/cipher-watch/updates";
 const CHECK_INTERVAL_SECS: u64 = 24 * 60 * 60;
 
 /// Must run before anything else in `main` - Velopack may terminate or
@@ -27,7 +28,7 @@ pub fn current_version() -> String {
 }
 
 fn manager() -> Result<UpdateManager, String> {
-    let source = GithubSource::new(REPO_URL, None, false);
+    let source = HttpSource::new(FEED_URL);
     UpdateManager::new(source, None, None).map_err(|e| e.to_string())
 }
 

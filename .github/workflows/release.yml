@@ -83,7 +83,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path target\publish | Out-Null
           Copy-Item target\release\cipher_watch.exe target\publish\ -Force
 
-          vpk download github --repoUrl "https://github.com/${{ github.repository }}"
+          # Previous release from the R2 update feed, for delta packages.
+          vpk download http --url "${{ vars.DL_BASE_URL }}/cipher-watch/updates"
+          $global:LASTEXITCODE = 0
 
           vpk pack `
             -u CipherWatch `
@@ -130,6 +132,10 @@ jobs:
             --endpoint-url "https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com" `
             --content-type application/x-msdownload
           if ($LASTEXITCODE -ne 0) { throw "R2 upload failed with exit code $LASTEXITCODE" }
+          # The update feed installed copies read (the repo is private, so not GitHub).
+          aws s3 cp Releases "s3://${{ vars.R2_BUCKET }}/cipher-watch/updates/" --recursive `
+            --endpoint-url "https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          if ($LASTEXITCODE -ne 0) { throw "R2 feed upload failed with exit code $LASTEXITCODE" }
           "Package URL: ${{ vars.DL_BASE_URL }}/cipher-watch/$version/CipherWatchSetup.exe" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
 
       # Skipped until `factory store <slug> <product-guid>` sets

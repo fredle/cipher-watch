@@ -4,6 +4,7 @@ import type { KeyObject } from 'node:crypto';
 import { dayOf, signLicence } from './licence.ts';
 import { verifyStripeSignature } from './stripe.ts';
 import { LATEST_INSTALLER, loadAssets, productPage } from './site.ts';
+import { privacyPage } from './privacy.ts';
 import type { Store } from './store.ts';
 
 export type Config = {
@@ -50,6 +51,8 @@ export function makeHandler(cfg: Config) {
         }),
       );
     }
+
+    if (req.method === 'GET' && path === '/privacy') return page(res, privacyPage());
 
     if (req.method === 'POST' && path === '/interest') {
       const body = await readBody(req, 8 * 1024);

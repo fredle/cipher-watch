@@ -4,9 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** GitHub serves the newest release's asset at this fixed address. */
-export const LATEST_INSTALLER =
-  'https://github.com/fredle/cipher-watch/releases/latest/download/CipherWatch-win-Setup.exe';
+/** The newest signed installer, kept at a fixed name in the R2 update feed. */
+export const LATEST_INSTALLER = 'https://dl.highbough.org/cipher-watch/updates/CipherWatch-win-Setup.exe';
 
 const PUBLIC_DIR = join(import.meta.dirname, '..', 'public');
 
@@ -68,7 +67,7 @@ export function productPage(o: PageOptions): string {
 <body>
 <header class="wrap top">
   <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36">Cipher Watch</a>
-  <nav><a href="#how">How it works</a><a href="#pro">Pro</a><a href="#enterprise">Organisations</a><a href="https://github.com/fredle/cipher-watch/blob/main/PRIVACY.md">Privacy</a></nav>
+  <nav><a href="#how">How it works</a><a href="#pro">Pro</a><a href="#enterprise">Organisations</a><a href="/privacy">Privacy</a></nav>
 </header>
 
 <main>
@@ -167,7 +166,7 @@ export function productPage(o: PageOptions): string {
 
 <footer class="wrap foot">
   <p>Cipher Watch is made by Highbough (FBL Consulting Ltd, company 12924799, England).</p>
-  <p><a href="https://github.com/fredle/cipher-watch/blob/main/PRIVACY.md">Privacy policy</a> · <a href="https://github.com/fredle/cipher-watch/issues">Support</a> · <a href="https://github.com/fredle/cipher-watch">Source</a></p>
+  <p><a href="/privacy">Privacy policy</a> · <a href="mailto:support@highbough.org">Support: support@highbough.org</a></p>
 </footer>
 </body>
 </html>`;
