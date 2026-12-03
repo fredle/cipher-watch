@@ -47,7 +47,7 @@ pub static TR: Strings = Strings {
     hl_share: "Bu bilgisayarın bağlantılarının %{p} kadarı bugün toplanabilir",
 
     so_safe: "Bugün kaydedilse bile kuantum bilgisayarlar geldiğinde gizli kalır.",
-    so_fine: "Bugünün bilgisayarlarına karşı güvenli. Şimdi kaydeden herkes, kuantum bilgisayarlar geldiğinde onu okuyabilir.",
+    so_fine: "Şimdi kaydeden herkes, kuantum bilgisayarlar geldiğinde onu okuyabilir. Yalnızca bugünün bilgisayarlarına karşı güvenli.",
     so_exposed: "Zaten zayıf olan ya da RSA düştüğü anda kaydedilen her şeyi ele veren bir şifreleme kullanıyor.",
     so_unknown: "Bağlantı şifreli, ancak Cipher Watch onu derecelendirecek kadar başlangıcını görmedi.",
     so_already_open: "Bu bağlantılar izlemeyi başlatmadan önce açıktı, bu yüzden kurulumları görülmedi. Uygulama yeniden bağlandığında derecelendirilirler.",
@@ -86,7 +86,7 @@ pub static TR: Strings = Strings {
     server_identity_key: "Sunucunun kimlik anahtarı.",
 
     r_post_quantum: "Anahtar değişimi kuantum sonrası koruma içeriyor, bu yüzden kaydedilen trafik RSA ve eliptik eğriler kırılsa bile gizli kalır.",
-    r_classical: "Anahtar değişimine karşı bugün bilinen pratik bir saldırı yok, ancak gelecekteki bir kuantum bilgisayar kaydedilen trafiği okuyabilir.",
+    r_classical: "Bu bağlantıyı kaydeden herkes onu saklayıp kuantum bilgisayarlar anahtar değişimini kırdığında okuyabilir; bugün hiçbir bilgisayar bunu yapamaz. Yıllarca gizli kalması gereken her şey için önemlidir.",
     r_rsa: "Anahtar değişimi RSA kullanıyor, bu yüzden RSA kırılırsa kaydedilen trafik daha sonra okunabilir.",
     r_static_dh: "Sunucu her bağlantı için aynı sabit anahtarı kullanıyor, bu yüzden onu ele geçiren herkes kaydedilen trafiği okuyabilir.",
     r_anonymous: "Sunucu kim olduğunu kanıtlamıyor, bu yüzden ağdaki herkes bağlantıyı araya girerek dinleyebilir.",

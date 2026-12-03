@@ -266,11 +266,13 @@ pub fn reason(text: &str) -> String {
 /// `reason` for a given language (the tests use it, as the current language
 /// is process-wide).
 pub fn reason_in(lang: Lang, text: &str) -> String {
+    use cipher_watch_engine::classify as c;
+    // History saved before 0.1.4 holds the old "fine today" wording.
+    let text = if text == c::R_CLASSICAL_0_1_3 { c::R_CLASSICAL } else { text };
     if lang == Lang::En {
         return text.to_owned();
     }
     let t = lang.strings();
-    use cipher_watch_engine::classify as c;
     let fixed = [
         (c::R_POST_QUANTUM, t.r_post_quantum),
         (c::R_CLASSICAL, t.r_classical),
@@ -796,6 +798,13 @@ mod tests {
                 .collect::<Vec<_>>();
             assert!(same.len() <= 8, "{lang:?} has untranslated texts: {same:?}");
         }
+    }
+
+    #[test]
+    fn old_classical_reason_reads_as_the_new_one() {
+        use cipher_watch_engine::classify as c;
+        assert_eq!(reason_in(Lang::En, c::R_CLASSICAL_0_1_3), c::R_CLASSICAL);
+        assert_eq!(reason_in(Lang::De, c::R_CLASSICAL_0_1_3), Lang::De.strings().r_classical);
     }
 
     #[test]

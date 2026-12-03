@@ -47,7 +47,7 @@ pub static DE: Strings = Strings {
     hl_share: "{p} % der Verbindungen dieses PCs können heute abgegriffen werden",
 
     so_safe: "Heute aufgezeichnet und auch nach dem Eintreffen von Quantencomputern noch vertraulich.",
-    so_fine: "Sicher vor heutigen Computern. Wer den Datenverkehr jetzt aufzeichnet, kann ihn lesen, sobald Quantencomputer da sind.",
+    so_fine: "Wer den Datenverkehr jetzt aufzeichnet, kann ihn lesen, sobald Quantencomputer da sind. Sicher nur vor heutigen Computern.",
     so_exposed: "Verwendet Verschlüsselung, die schon heute schwach ist oder alles Aufgezeichnete preisgibt, sobald RSA fällt.",
     so_unknown: "Die Verbindung ist verschlüsselt, aber Cipher Watch hat von ihrem Anfang nicht genug gesehen, um sie zu bewerten.",
     so_already_open: "Diese Verbindungen waren schon offen, bevor Sie die Überwachung gestartet haben, daher wurde ihr Aufbau nicht gesehen. Sie werden bewertet, sobald die App sich erneut verbindet.",
@@ -86,7 +86,7 @@ pub static DE: Strings = Strings {
     server_identity_key: "Der Identitätsschlüssel des Servers.",
 
     r_post_quantum: "Der Schlüsselaustausch enthält Post-Quanten-Schutz, daher bleibt aufgezeichneter Datenverkehr privat, selbst wenn RSA und elliptische Kurven geknackt werden.",
-    r_classical: "Gegen den Schlüsselaustausch ist heute kein praktischer Angriff bekannt, aber ein künftiger Quantencomputer könnte aufgezeichneten Datenverkehr lesen.",
+    r_classical: "Wer diese Verbindung aufzeichnet, kann sie speichern und lesen, sobald Quantencomputer den Schlüsselaustausch brechen, was heute noch kein Computer kann. Das zählt bei allem, was jahrelang vertraulich bleiben muss.",
     r_rsa: "Der Schlüsselaustausch nutzt RSA, daher könnte aufgezeichneter Datenverkehr später gelesen werden, wenn RSA geknackt wird.",
     r_static_dh: "Der Server verwendet für jede Verbindung denselben festen Schlüssel; wer ihn erlangt, könnte aufgezeichneten Datenverkehr lesen.",
     r_anonymous: "Der Server weist seine Identität nicht nach, daher könnte jeder im Netzwerk die Verbindung abfangen.",

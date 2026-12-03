@@ -83,8 +83,9 @@ pub struct Palette {
     pub warn_soft: Color32,
     pub error: Color32,
     pub error_soft: Color32,
-    /// The "fine today" verdict: a calm blue, so the most common classical
-    /// verdict reads as settled rather than as a warning.
+    /// The "harvestable" (fine today) verdict: orange, a warning between the
+    /// green of quantum safe and the red of exposed, apart from the amber
+    /// `warn` used for a paused watch.
     pub fine: Color32,
     pub fine_soft: Color32,
 }
@@ -113,8 +114,8 @@ const LIGHT: Palette = Palette {
     warn_soft: hex(0xFBF0DC),
     error: hex(0xC0302E),
     error_soft: hex(0xFCEBEA),
-    fine: hex(0x1E6487),
-    fine_soft: hex(0xE3F0F6),
+    fine: hex(0xB54C00),
+    fine_soft: hex(0xFDEDE2),
 };
 
 const DARK: Palette = Palette {
@@ -137,8 +138,8 @@ const DARK: Palette = Palette {
     warn_soft: hex(0x3A2E19),
     error: hex(0xFF8A85),
     error_soft: hex(0x3E2226),
-    fine: hex(0x7BC0E3),
-    fine_soft: hex(0x17303C),
+    fine: hex(0xF59A5B),
+    fine_soft: hex(0x3D2517),
 };
 
 pub fn palette(ctx: &egui::Context) -> Palette {
@@ -722,7 +723,7 @@ impl Mark {
 
 /// Each verdict has its own shape as well as its own colour, so it never
 /// depends on colour alone: a filled disc with a tick (quantum safe), a
-/// half-filled disc (fine today), a triangle with a bar (exposed), an empty
+/// half-filled disc (harvestable), a triangle with a bar (exposed), an empty
 /// ring with a dot (unknown), a ring left open at the top (already open).
 /// `cut` is the colour behind the mark, used for the tick and the bar.
 pub fn paint_verdict_mark(painter: &egui::Painter, c: Pos2, size: f32, mark: impl Into<Mark>, color: Color32, cut: Color32) {

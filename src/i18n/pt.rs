@@ -47,7 +47,7 @@ pub static PT: Strings = Strings {
     hl_share: "{p}% das conexões deste PC podem ser recolhidas hoje",
 
     so_safe: "Gravado hoje, continua privado quando chegarem os computadores quânticos.",
-    so_fine: "Seguro contra os computadores de hoje. Quem o gravar agora poderá lê-lo quando chegarem os computadores quânticos.",
+    so_fine: "Quem o gravar agora poderá lê-lo quando chegarem os computadores quânticos. Só está seguro contra os computadores de hoje.",
     so_exposed: "Usa uma cifragem que já é fraca, ou que entrega tudo o que foi gravado assim que o RSA cair.",
     so_unknown: "A conexão está cifrada, mas o Cipher Watch não viu o suficiente do seu início para avaliá-la.",
     so_already_open: "Estas conexões já estavam abertas antes de a monitorização começar, por isso não se viu como foram estabelecidas. São avaliadas quando o aplicativo voltar a conectar-se.",
@@ -86,7 +86,7 @@ pub static PT: Strings = Strings {
     server_identity_key: "A chave de identidade do servidor.",
 
     r_post_quantum: "A troca de chaves inclui proteção pós-quântica, por isso o tráfego gravado continua privado mesmo que o RSA e as curvas elípticas sejam quebrados.",
-    r_classical: "Hoje não se conhece nenhum ataque prático à troca de chaves, mas um futuro computador quântico poderia ler o tráfego gravado.",
+    r_classical: "Quem gravar esta ligação pode guardá-la e lê-la quando os computadores quânticos quebrarem a troca de chaves, algo que hoje nenhum computador consegue. Importa para tudo o que tem de continuar privado durante anos.",
     r_rsa: "A troca de chaves usa RSA, por isso o tráfego gravado poderia ser lido mais tarde se o RSA for quebrado.",
     r_static_dh: "O servidor usa a mesma chave fixa em todas as conexões, por isso quem a obtiver poderia ler o tráfego gravado.",
     r_anonymous: "O servidor não prova quem é, por isso qualquer pessoa na rede poderia intercetar a conexão.",

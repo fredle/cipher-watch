@@ -193,7 +193,7 @@ ${topBar()}
   <p class="measure strong">Nobody has broken this encryption yet. The point is that what you send this year has to stay private for longer than that. Cipher Watch shows you what would.</p>
   <div class="cards">
     <div class="card"><span class="pill safe">Quantum safe</span><p>A hybrid key exchange. Recorded traffic should stay private even if RSA and elliptic curves are broken.</p></div>
-    <div class="card"><span class="pill fine">Harvestable</span><p>Safe from today's computers. Anyone recording it now could read it once quantum computers arrive. (Current versions label this "fine today".)</p></div>
+    <div class="card"><span class="pill fine">Harvestable</span><p>Anyone recording it now could read it once quantum computers arrive. Only safe from today's computers.</p></div>
     <div class="card"><span class="pill exposed">Exposed</span><p>Uses encryption that is weak already, or that gives up everything recorded the moment RSA falls.</p></div>
   </div>
 </section>
@@ -370,7 +370,7 @@ const EXTRA_STYLE = `
 
 const STYLE = `
 :root{--accent:#4a3ba6;--accent-soft:#ece9fb;--text:#1d1b2e;--muted:#5d5a72;--bg:#f6f5fb;--card:#fff;--line:#e3e0f0;
---safe:#1e7a4c;--safe-bg:#e3f4ea;--fine:#22617f;--fine-bg:#e2eff6;--exposed:#b3322c;--exposed-bg:#fbe7e5}
+--safe:#1e7a4c;--safe-bg:#e3f4ea;--fine:#b54c00;--fine-bg:#fdede2;--exposed:#b3322c;--exposed-bg:#fbe7e5}
 *{box-sizing:border-box}
 body{margin:0;font:17px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg)}
 a{color:var(--accent)}

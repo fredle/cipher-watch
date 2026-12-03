@@ -47,7 +47,7 @@ pub static IT: Strings = Strings {
     hl_share: "Il {p}% delle connessioni di questo PC può essere raccolto già oggi",
 
     so_safe: "Registrato oggi, ancora privato quando arriveranno i computer quantistici.",
-    so_fine: "Sicuro contro i computer di oggi. Chi lo registra ora potrà leggerlo quando arriveranno i computer quantistici.",
+    so_fine: "Chi lo registra ora potrà leggerlo quando arriveranno i computer quantistici. Sicuro solo contro i computer di oggi.",
     so_exposed: "Usa una cifratura già debole, o che consegna tutto ciò che è stato registrato appena RSA cade.",
     so_unknown: "La connessione è cifrata, ma Cipher Watch non ne ha visto abbastanza dell’inizio per valutarla.",
     so_already_open: "Queste connessioni erano aperte prima dell’avvio del monitoraggio, quindi la loro apertura non è stata vista. Vengono valutate alla prossima connessione dell’app.",
@@ -86,7 +86,7 @@ pub static IT: Strings = Strings {
     server_identity_key: "La chiave di identità del server.",
 
     r_post_quantum: "Lo scambio di chiavi include una protezione post-quantistica, quindi il traffico registrato resta privato anche se RSA e le curve ellittiche vengono violati.",
-    r_classical: "Oggi non si conosce alcun attacco pratico allo scambio di chiavi, ma un futuro computer quantistico potrebbe leggere il traffico registrato.",
+    r_classical: "Chi registra questa connessione può conservarla e leggerla quando i computer quantistici romperanno il suo scambio di chiavi, cosa che oggi nessun computer può fare. Conta per tutto ciò che deve restare privato per anni.",
     r_rsa: "Lo scambio di chiavi usa RSA, quindi il traffico registrato potrebbe essere letto in seguito se RSA viene violato.",
     r_static_dh: "Il server usa la stessa chiave fissa per ogni connessione, quindi chiunque la ottenga potrebbe leggere il traffico registrato.",
     r_anonymous: "Il server non dimostra la propria identità, quindi chiunque sulla rete potrebbe intercettare la connessione.",

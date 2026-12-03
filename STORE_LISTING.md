@@ -41,9 +41,9 @@ No accounts, no telemetry, no ads. Findings stay on your PC. The app makes two k
 
 (3278 characters)
 
-## What's new in 0.1.3
+## What's new in 0.1.4
 
-Version 0.1.3: "Fine today" is now "Harvestable", and the headline counts every app sending traffic that could be read later. Each connection shows whether the app or the server held back quantum-safe encryption, with what you can do, including the Windows setting that is off by default. Pro adds a readiness report and score mapped to the 2029 and 2030 deadlines, with a JSON inventory.
+Version 0.1.4: Harvestable connections now show in orange, a warning rather than an all-clear, and each one says plainly that anyone recording it now could read it once quantum computers break its key exchange.
 
 ## Product features
 

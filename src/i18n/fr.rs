@@ -47,7 +47,7 @@ pub static FR: Strings = Strings {
     hl_share: "{p} % des connexions de ce PC peuvent être récoltées dès aujourd’hui",
 
     so_safe: "Enregistré aujourd’hui, toujours privé après l’arrivée des ordinateurs quantiques.",
-    so_fine: "Sûr face aux ordinateurs actuels. Quiconque l’enregistre maintenant pourra le lire dès l’arrivée des ordinateurs quantiques.",
+    so_fine: "Quiconque l’enregistre maintenant pourra le lire dès l’arrivée des ordinateurs quantiques. Sûr uniquement face aux ordinateurs actuels.",
     so_exposed: "Utilise un chiffrement déjà faible, ou qui livre tout ce qui a été enregistré dès que RSA tombe.",
     so_unknown: "La connexion est chiffrée, mais Cipher Watch n’a pas vu assez de son début pour l’évaluer.",
     so_already_open: "Ces connexions étaient ouvertes avant le début de la surveillance, leur établissement n’a donc pas été vu. Elles sont évaluées à la prochaine connexion de l’appli.",
@@ -86,7 +86,7 @@ pub static FR: Strings = Strings {
     server_identity_key: "La clé d’identité du serveur.",
 
     r_post_quantum: "L’échange de clés inclut une protection post-quantique : le trafic enregistré reste privé même si RSA et les courbes elliptiques sont cassés.",
-    r_classical: "L’échange de clés n’a aucune attaque pratique connue aujourd’hui, mais un futur ordinateur quantique pourrait lire le trafic enregistré.",
+    r_classical: "Quiconque enregistre cette connexion peut la conserver et la lire dès que les ordinateurs quantiques casseront son échange de clés, ce qu’aucun ordinateur ne peut faire aujourd’hui. Cela compte pour tout ce qui doit rester privé pendant des années.",
     r_rsa: "L’échange de clés utilise RSA : le trafic enregistré pourrait être lu plus tard si RSA est cassé.",
     r_static_dh: "Le serveur utilise la même clé fixe pour chaque connexion : quiconque l’obtient pourrait lire le trafic enregistré.",
     r_anonymous: "Le serveur ne prouve pas son identité : n’importe qui sur le réseau pourrait intercepter la connexion.",

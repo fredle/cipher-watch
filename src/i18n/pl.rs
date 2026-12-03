@@ -47,7 +47,7 @@ pub static PL: Strings = Strings {
     hl_share: "{p}% połączeń tego komputera można przechwycić już dziś",
 
     so_safe: "Nagrane dziś, nadal prywatne, gdy pojawią się komputery kwantowe.",
-    so_fine: "Bezpieczne wobec dzisiejszych komputerów. Kto nagra to teraz, odczyta to, gdy pojawią się komputery kwantowe.",
+    so_fine: "Kto nagra to teraz, odczyta to, gdy pojawią się komputery kwantowe. Bezpieczne tylko wobec dzisiejszych komputerów.",
     so_exposed: "Używa szyfrowania, które już jest słabe albo zdradzi wszystko, co nagrano, gdy tylko padnie RSA.",
     so_unknown: "Połączenie jest szyfrowane, ale Cipher Watch nie zobaczył wystarczająco dużo jego początku, by je ocenić.",
     so_already_open: "Te połączenia były otwarte, zanim rozpoczęto obserwację, więc ich nawiązywania nie widziano. Zostaną ocenione, gdy aplikacja połączy się ponownie.",
@@ -86,7 +86,7 @@ pub static PL: Strings = Strings {
     server_identity_key: "Klucz tożsamości serwera.",
 
     r_post_quantum: "Wymiana kluczy zawiera ochronę postkwantową, więc nagrany ruch pozostaje prywatny, nawet jeśli RSA i krzywe eliptyczne zostaną złamane.",
-    r_classical: "Dziś nie jest znany praktyczny atak na wymianę kluczy, ale przyszły komputer kwantowy mógłby odczytać nagrany ruch.",
+    r_classical: "Kto nagra to połączenie, może je zachować i odczytać, gdy komputery kwantowe złamią wymianę kluczy, czego dziś żaden komputer nie potrafi. Ma to znaczenie dla wszystkiego, co musi pozostać poufne przez lata.",
     r_rsa: "Wymiana kluczy używa RSA, więc nagrany ruch można będzie odczytać później, jeśli RSA zostanie złamane.",
     r_static_dh: "Serwer używa tego samego stałego klucza w każdym połączeniu, więc każdy, kto go zdobędzie, mógłby odczytać nagrany ruch.",
     r_anonymous: "Serwer nie potwierdza swojej tożsamości, więc każdy w sieci mógłby przechwycić połączenie.",

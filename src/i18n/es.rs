@@ -47,7 +47,7 @@ pub static ES: Strings = Strings {
     hl_share: "El {p} % de las conexiones de este PC pueden recolectarse hoy",
 
     so_safe: "Grabado hoy, sigue siendo privado cuando lleguen los ordenadores cuánticos.",
-    so_fine: "Seguro frente a los ordenadores de hoy. Quien lo grabe ahora podrá leerlo cuando lleguen los ordenadores cuánticos.",
+    so_fine: "Quien lo grabe ahora podrá leerlo cuando lleguen los ordenadores cuánticos. Solo está a salvo de los ordenadores de hoy.",
     so_exposed: "Usa un cifrado que ya es débil, o que entrega todo lo grabado en cuanto caiga RSA.",
     so_unknown: "La conexión está cifrada, pero Cipher Watch no ha visto suficiente de su inicio para valorarla.",
     so_already_open: "Estas conexiones estaban abiertas antes de empezar a vigilar, así que no se vio cómo se establecieron. Se valoran cuando la aplicación vuelve a conectarse.",
@@ -86,7 +86,7 @@ pub static ES: Strings = Strings {
     server_identity_key: "La clave de identidad del servidor.",
 
     r_post_quantum: "El intercambio de claves incluye protección poscuántica, así que el tráfico grabado sigue siendo privado aunque se rompan RSA y las curvas elípticas.",
-    r_classical: "Hoy no se conoce ningún ataque práctico contra el intercambio de claves, pero un futuro ordenador cuántico podría leer el tráfico grabado.",
+    r_classical: "Quien grabe esta conexión puede guardarla y leerla cuando los ordenadores cuánticos rompan su intercambio de claves, algo que hoy ningún ordenador puede hacer. Importa para todo lo que deba seguir siendo privado durante años.",
     r_rsa: "El intercambio de claves usa RSA, así que el tráfico grabado podría leerse más adelante si se rompe RSA.",
     r_static_dh: "El servidor usa la misma clave fija en cada conexión, así que quien la obtenga podría leer el tráfico grabado.",
     r_anonymous: "El servidor no demuestra quién es, así que cualquiera en la red podría interceptar la conexión.",

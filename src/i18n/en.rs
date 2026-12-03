@@ -47,7 +47,7 @@ pub static EN: Strings = Strings {
     hl_share: "{p}% of this PC's connections can be harvested today",
 
     so_safe: "Recorded today, still private after quantum computers arrive.",
-    so_fine: "Safe from today's computers. Anyone recording it now could read it once quantum computers arrive.",
+    so_fine: "Anyone recording it now could read it once quantum computers arrive. Only safe from today's computers.",
     so_exposed: "Uses encryption that is weak already, or that gives up everything recorded the moment RSA falls.",
     so_unknown: "The connection is encrypted, but Cipher Watch has not seen enough of its start to rate it.",
     so_already_open: "These connections were open before you started watching, so their setup wasn't seen. They are rated when the app connects again.",
@@ -86,7 +86,7 @@ pub static EN: Strings = Strings {
     server_identity_key: "The server's identity key.",
 
     r_post_quantum: "The key exchange includes post-quantum protection, so recorded traffic stays private even if RSA and elliptic curves are broken.",
-    r_classical: "The key exchange has no known practical attack today, but a future quantum computer could read recorded traffic.",
+    r_classical: "Anyone recording this connection can keep it and read it once quantum computers break its key exchange, which no computer can do today. It matters for anything that must stay private for years.",
     r_rsa: "The key exchange uses RSA, so recorded traffic could be read later if RSA is broken.",
     r_static_dh: "The server uses the same fixed key for every connection, so anyone who obtains it could read recorded traffic.",
     r_anonymous: "The server doesn't prove who it is, so anyone on the network could intercept the connection.",

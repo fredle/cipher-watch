@@ -23,7 +23,9 @@ use crate::tls::{self, ServerKeyExchange};
 /// Reason: post-quantum key exchange.
 pub const R_POST_QUANTUM: &str = "The key exchange includes post-quantum protection, so recorded traffic stays private even if RSA and elliptic curves are broken.";
 /// Reason: classical ephemeral key exchange.
-pub const R_CLASSICAL: &str = "The key exchange has no known practical attack today, but a future quantum computer could read recorded traffic.";
+pub const R_CLASSICAL: &str = "Anyone recording this connection can keep it and read it once quantum computers break its key exchange, which no computer can do today. It matters for anything that must stay private for years.";
+/// The `R_CLASSICAL` wording up to 0.1.3, still found in saved history.
+pub const R_CLASSICAL_0_1_3: &str = "The key exchange has no known practical attack today, but a future quantum computer could read recorded traffic.";
 /// Reason: RSA key transport.
 pub const R_RSA_KEY_TRANSPORT: &str =
     "The key exchange uses RSA, so recorded traffic could be read later if RSA is broken.";

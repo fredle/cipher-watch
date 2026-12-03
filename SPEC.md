@@ -116,7 +116,7 @@ Beyond CLAUDE.md's design rules:
 - First run tells a story in three beats: what the app looks for, why it asks
   for admin each time watching starts, then live results appearing as connections happen.
 - One headline answer before any list: a single sentence and a three-part
-  bar (safe / fine today / exposed) the eye lands on first.
+  bar (safe / harvestable / exposed) the eye lands on first.
 - Motion is small and purposeful: new rows ease in, verdict changes
   cross-fade, the watching state has a quiet live indicator. Nothing bounces,
   nothing loops for decoration. 60 fps with thousands of findings (virtualised

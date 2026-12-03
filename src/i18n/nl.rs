@@ -47,7 +47,7 @@ pub static NL: Strings = Strings {
     hl_share: "{p}% van de verbindingen van deze pc kan vandaag worden geoogst",
 
     so_safe: "Vandaag opgenomen, nog steeds privé als quantumcomputers er zijn.",
-    so_fine: "Veilig voor de computers van nu. Wie het nu opneemt, kan het lezen zodra quantumcomputers er zijn.",
+    so_fine: "Wie het nu opneemt, kan het lezen zodra quantumcomputers er zijn. Alleen veilig voor de computers van nu.",
     so_exposed: "Gebruikt versleuteling die nu al zwak is, of die alles wat is opgenomen prijsgeeft zodra RSA valt.",
     so_unknown: "De verbinding is versleuteld, maar Cipher Watch heeft te weinig van het begin gezien om haar te beoordelen.",
     so_already_open: "Deze verbindingen waren al open voordat u begon met bewaken, dus de opbouw is niet gezien. Ze worden beoordeeld zodra de app opnieuw verbinding maakt.",
@@ -86,7 +86,7 @@ pub static NL: Strings = Strings {
     server_identity_key: "De identiteitssleutel van de server.",
 
     r_post_quantum: "De sleuteluitwisseling bevat post-quantumbescherming, dus opgenomen verkeer blijft privé, ook als RSA en elliptische krommen worden gekraakt.",
-    r_classical: "Voor de sleuteluitwisseling is vandaag geen praktische aanval bekend, maar een toekomstige quantumcomputer zou opgenomen verkeer kunnen lezen.",
+    r_classical: "Wie deze verbinding opneemt, kan haar bewaren en lezen zodra quantumcomputers de sleuteluitwisseling breken, wat vandaag nog geen computer kan. Dat telt voor alles wat jarenlang privé moet blijven.",
     r_rsa: "De sleuteluitwisseling gebruikt RSA, dus opgenomen verkeer zou later gelezen kunnen worden als RSA wordt gekraakt.",
     r_static_dh: "De server gebruikt voor elke verbinding dezelfde vaste sleutel, dus wie die bemachtigt, kan opgenomen verkeer lezen.",
     r_anonymous: "De server bewijst niet wie hij is, dus iedereen op het netwerk zou de verbinding kunnen onderscheppen.",

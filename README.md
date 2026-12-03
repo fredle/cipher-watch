@@ -4,7 +4,7 @@ See which apps on your PC use encryption that would fail if RSA were ever broken
 
 Cipher Watch passively reads the handshakes of your PC's own network
 connections (TLS, QUIC and SSH) and shows, per application and per server,
-one of three verdicts: quantum safe, fine today, or exposed. There is no
+one of three verdicts: quantum safe, harvestable, or exposed. There is no
 confirmed break of RSA; the verdicts say what would hold if one happened. It
 decrypts nothing, blocks nothing and uploads nothing. It is not antivirus, a
 firewall or a VPN, and it does not protect or fix anything.
@@ -18,7 +18,7 @@ classification, certificate probe) is in `engine/`, the Windows app in
 ## Verdicts
 
 - Quantum safe: hybrid or post-quantum key exchange, so recorded traffic stays private even if RSA and elliptic curves break.
-- Fine today: a classical modern key exchange; no known practical attack, but a quantum computer could break it.
+- Harvestable: a classical key exchange. Anyone recording the traffic now could read it once quantum computers break it (harvest now, decrypt later). No computer can today.
 - Exposed: readable if RSA breaks, or weak already (old TLS, RSA key transport, short keys).
 
 ## Free and Pro
