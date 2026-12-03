@@ -93,7 +93,7 @@ function topBar(): string {
 function footer(): string {
   return `<footer class="wrap foot">
   <p>Cipher Watch is made by Highbough (FBL Consulting Ltd, company 12924799, England).</p>
-  <p><a href="/privacy">Privacy policy</a> · <a href="mailto:support@highbough.org">Support: support@highbough.org</a></p>
+  <p><a href="/privacy">Privacy policy</a> · <!--email_off--><a href="mailto:support@highbough.org">Support: support@highbough.org</a><!--/email_off--></p>
 </footer>`;
 }
 

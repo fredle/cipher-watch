@@ -83,7 +83,7 @@ a{color:#0a5bd3}
 <body>
 <header><a href="/">&larr; Cipher Watch</a></header>
 <main>
-${body}
+<!--email_off-->${body}<!--/email_off-->
 </main>
 </body>
 </html>`;
