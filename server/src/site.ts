@@ -1,5 +1,6 @@
-// The public product page at / and its images, plus /download, which
-// always leads to the newest signed installer.
+// The public product page at /, the download page at /get and the images.
+// /download and /download/mac stay plain redirects to the installers: receipts
+// and licence emails link to them.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,7 +18,7 @@ const TYPES: Record<string, string> = { '.png': 'image/png', '.webp': 'image/web
 /** The page's images, read once at start-up. */
 export function loadAssets(): Map<string, { type: string; body: Buffer }> {
   const assets = new Map<string, { type: string; body: Buffer }>();
-  for (const name of ['icon.png', 'overview.webp', 'detail.webp']) {
+  for (const name of ['icon.png', 'overview.webp', 'detail.webp', 'og.png']) {
     try {
       const ext = name.slice(name.lastIndexOf('.'));
       assets.set('/' + name, { type: TYPES[ext]!, body: readFileSync(join(PUBLIC_DIR, name)) });
@@ -49,6 +50,80 @@ function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
+export const SITE = 'https://cipherwatch.highbough.org';
+
+const TITLE = 'Cipher Watch: which of your apps can be recorded now and read later? (Windows and Mac)';
+const DESCRIPTION =
+  'Encrypted traffic recorded today could be read once quantum computers arrive. Cipher Watch shows which apps on your PC or Mac are quantum safe and which are not. Free.';
+
+type HeadOptions = { title: string; description: string; path: string; json?: unknown };
+
+function head(o: HeadOptions): string {
+  const url = SITE + o.path;
+  const ld = o.json ? `\n<script type="application/ld+json">${JSON.stringify(o.json).replace(/</g, '\\u003c')}</script>` : '';
+  return `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(o.title)}</title>
+<meta name="description" content="${esc(o.description)}">
+<link rel="canonical" href="${url}">
+<link rel="icon" href="/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cipher Watch">
+<meta property="og:title" content="${esc(o.title)}">
+<meta property="og:description" content="${esc(o.description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cipher Watch: recorded today, read later. Which of your apps allow it?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(o.title)}">
+<meta name="twitter:description" content="${esc(o.description)}">
+<meta name="twitter:image" content="${SITE}/og.png">${ld}
+<style>${STYLE}</style>`;
+}
+
+function topBar(): string {
+  return `<header class="wrap top">
+  <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36">Cipher Watch</a>
+  <nav><a href="/#why">Why now</a><a href="/#pro">Pro</a><a href="/#faq">FAQ</a><a href="/#enterprise">Organisations</a><a href="/privacy">Privacy</a></nav>
+</header>`;
+}
+
+function footer(): string {
+  return `<footer class="wrap foot">
+  <p>Cipher Watch is made by Highbough (FBL Consulting Ltd, company 12924799, England).</p>
+  <p><a href="/privacy">Privacy policy</a> · <a href="mailto:support@highbough.org">Support: support@highbough.org</a></p>
+</footer>`;
+}
+
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: 'Has anyone actually broken encryption?',
+    a: 'No. Nobody has publicly broken RSA, elliptic curves or AES. What changed in 2026 is the estimate of what it would take, and the deadlines the largest companies set in response. The risk is to traffic recorded now and opened later.',
+  },
+  {
+    q: 'Who would bother recording my traffic?',
+    a: 'Anyone on the path can: a network operator, a compromised router, a state. Bulk collection is cheap and needs no target. OpenSSH 10.1 now warns when a connection does not use a post-quantum key exchange, "due to the risk of store now, decrypt later attacks" (<a href="https://www.openssh.org/txt/release-10.1">release notes, October 2025</a>).',
+  },
+  {
+    q: "Isn't my browser already safe?",
+    a: 'Mostly. Recent versions of all major browsers use quantum-safe key exchange when the site supports it (<a href="https://blog.cloudflare.com/pq-2025/">Cloudflare, 2025</a>). Your other apps (mail, sync, chat, updaters, VPN clients, anything using Windows\' own networking) often do not, and you cannot see which without looking at the handshake. That is what Cipher Watch does.',
+  },
+  {
+    q: 'Is AI making this worse?',
+    a: 'AI systems found twelve flaws in OpenSSL in one release in January 2026, some present since 1998 (<a href="https://www.schneier.com/blog/archives/2026/02/ai-found-twelve-new-vulnerabilities-in-openssl.html">Schneier</a>), and in July 2026 Anthropic reported that its Mythos model found new mathematical attacks on two encryption designs (<a href="https://www.anthropic.com/news/discovering-cryptographic-weaknesses">Anthropic</a>). Neither result breaks encryption in use today, but old and weak settings have less margin every year. Cipher Watch marks those red.',
+  },
+  {
+    q: 'Does Cipher Watch protect me?',
+    a: 'No, and be wary of anything that says it can. It shows which apps and services are behind, tells you what you can do about each, and (Pro) alerts you when a new one appears. It decrypts nothing, blocks nothing and uploads nothing. A "quantum safe" verdict also says nothing about metadata leaks or malware.',
+  },
+  {
+    q: 'What can I do about an app that is not quantum safe?',
+    a: 'Update it; on Windows, switch on quantum-safe key exchange (one setting, off by default: <a href="https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/windows-tls-1-3-and-post-quantum-crypto-faq/4556389">Microsoft explains how</a>); for a service you pay for, ask when they will support it. For a business, the exported report is a starting inventory for the cryptography inventory that UK, EU and US guidance asks organisations to build.',
+  },
+];
+
 export function productPage(o: PageOptions): string {
   const version = o.version ? `<p class="small">Version ${esc(o.version)} · Windows 10 and 11, 64-bit · signed installer</p>` : '<p class="small">Windows 10 and 11, 64-bit · signed installer</p>';
   const store = o.storeUrl
@@ -56,81 +131,114 @@ export function productPage(o: PageOptions): string {
     : '';
   const buy = o.onSale
     ? `<a class="button" href="/buy">Buy Pro · £9.99</a>`
-    : `<span class="button disabled">Pro coming soon</span>`;
+    : `<a class="button secondary" href="/#enterprise">Pro coming soon: leave your email</a>`;
+  const json = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Cipher Watch',
+    applicationCategory: 'SecurityApplication',
+    operatingSystem: 'Windows 10, Windows 11, macOS 14',
+    description: DESCRIPTION,
+    url: SITE + '/',
+    image: SITE + '/og.png',
+    publisher: { '@type': 'Organization', name: 'FBL Consulting Ltd' },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+  };
+  const faq = FAQ.map((f) => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('\n');
   return `<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cipher Watch: see which apps would be exposed if RSA were broken</title>
-<meta name="description" content="Cipher Watch shows which apps on your Windows PC use encryption that would stay private if RSA were ever broken, and which do not. Free, with an optional Pro upgrade.">
-<link rel="icon" href="/icon.png">
-<style>${STYLE}</style>
+${head({ title: TITLE, description: DESCRIPTION, path: '/', json })}
 </head>
 <body>
-<header class="wrap top">
-  <a class="brand" href="/"><img src="/icon.png" alt="" width="36" height="36">Cipher Watch</a>
-  <nav><a href="#how">How it works</a><a href="#pro">Pro</a><a href="#enterprise">Organisations</a><a href="/privacy">Privacy</a></nav>
-</header>
+${topBar()}
 
 <main>
 <section class="wrap hero">
   <div>
-    <h1>See which apps on your PC would be exposed if RSA were ever broken.</h1>
-    <p class="lead">Cipher Watch reads the opening handshake of your PC's own connections and gives every app, and every site it talks to, a plain verdict: <b class="safe">quantum safe</b>, <b class="fine">fine today</b> or <b class="exposed">exposed</b>.</p>
+    <h1>Your encrypted traffic can be recorded today and read later. See which apps are letting that happen.</h1>
+    <p class="lead">Quantum computers are expected to break the key exchange most apps still use. <a href="https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/">Google</a> and <a href="https://blog.cloudflare.com/post-quantum-roadmap">Cloudflare</a> plan to be off it by 2029; the US government's deadline for its own systems is <a href="https://blog.cloudflare.com/post-quantum-eo-2026">2030</a>. Cipher Watch shows, app by app, what on your PC is already <b class="safe">quantum safe</b> and what can still be <b class="fine">harvested</b>.</p>
     <div class="actions">
-      <a class="button" href="/download">Download for Windows</a>
-      <a class="button" href="/download/mac">Download for Mac</a>
+      <a class="button" href="/get">Check my PC free</a>
+      <a class="button secondary" href="/get#mac">Download for Mac</a>
       ${store}
     </div>
+    <p class="small">Free. No account. Decrypts nothing, uploads nothing.</p>
     ${version}
-    <p class="small">Mac: macOS 14 or later, Apple silicon and Intel · notarized by Apple</p>
   </div>
   <img class="shot" src="/overview.webp" width="1100" height="738" alt="Cipher Watch showing 3 of 21 apps made exposed connections, with a three-part bar and a list of apps with verdicts">
 </section>
 
-<section class="band" id="how">
-  <div class="wrap">
-    <h2>Why it matters</h2>
-    <p class="measure">Most traffic is protected with public-key cryptography such as RSA. Anyone can record encrypted traffic today and keep it. If a future quantum computer breaks RSA, recordings of connections that used the older kind of key exchange could be read. Connections that use the newer, hybrid kind stay private. There is no confirmed break today; Cipher Watch shows where you stand.</p>
-    <div class="cards">
-      <div class="card"><span class="pill safe">Quantum safe</span><p>A hybrid key exchange. Recorded traffic stays private even if RSA and elliptic curves are broken.</p></div>
-      <div class="card"><span class="pill fine">Fine today</span><p>A modern key exchange with no known practical attack, but a quantum computer could break it.</p></div>
-      <div class="card"><span class="pill exposed">Exposed</span><p>Readable if RSA is broken, or already using something weak, such as an old TLS version.</p></div>
+<section class="band trust" aria-label="About the app">
+  <div class="wrap facts">
+    <p><b>Signed</b> by FBL Consulting Ltd, a registered English company. The Mac app is notarized by Apple.</p>
+    <p><b>No telemetry, no account.</b> Findings stay on your computer. <a href="/privacy">Read the privacy policy</a>.</p>
+    <p><b>No driver, no Windows service.</b> It reads handshakes only: nothing is decrypted or blocked.</p>
+  </div>
+</section>
+
+<section class="wrap why" id="why">
+  <h2>Someone may already have a copy.</h2>
+  <p class="measure">Encrypted traffic can be copied off the network by anyone it passes through and stored for as long as they like. Standards bodies call this "harvest now, decrypt later", and it is the reason the deadlines below exist. Recording costs almost nothing. The only missing piece is a quantum computer large enough to open it.</p>
+  <h3 class="sub">The dates are real, and they have moved closer.</h3>
+  <ul class="timeline">
+    <li><b>March 2026.</b> Google set 2029 as its own deadline for moving to post-quantum cryptography (<a href="https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/">"Quantum frontiers may be closer than they appear"</a>). Google researchers also published an estimate that breaking 256-bit elliptic-curve encryption would take under 500,000 physical qubits, about twenty times fewer than before (<a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/">Google Research</a>). No such machine exists.</li>
+    <li><b>April 2026.</b> Cloudflare set the same target: "fully post-quantum (PQ) secure" by 2029. It added that IBM Quantum Safe's CTO "can't rule out quantum 'moonshot attacks' on high value targets" (<a href="https://blog.cloudflare.com/post-quantum-roadmap">Cloudflare</a>).</li>
+    <li><b>June 2026.</b> US Executive Order 14412 gave federal high-value systems until 31 December 2030 to move to post-quantum key establishment (<a href="https://blog.cloudflare.com/post-quantum-eo-2026">summary</a>). It binds federal agencies, not home users.</li>
+    <li><b>October 2026.</b> NIST published the final version of its report on moving off quantum-vulnerable cryptography (<a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a>).</li>
+    <li><b>Expert view.</b> The Global Risk Institute's survey of experts puts a code-breaking quantum computer within ten years as "quite possible (28-49%)" (<a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">GRI</a>).</li>
+  </ul>
+  <h3 class="sub">The fix exists. Most software has not switched it on.</h3>
+  <p class="measure">Over 65% of human traffic to Cloudflare already uses the new quantum-safe key exchange (<a href="https://blog.cloudflare.com/post-quantum-roadmap">Cloudflare, April 2026</a>). Windows supports it since mid-2026, but not by default: Microsoft's own FAQ says "you must enable it" (<a href="https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/windows-tls-1-3-and-post-quantum-crypto-faq/4556389">Microsoft</a>). So on a typical PC your browser can look fine while other apps are still in the queue.</p>
+  <p class="measure strong">Nobody has broken this encryption yet. The point is that what you send this year has to stay private for longer than that. Cipher Watch shows you what would.</p>
+  <div class="cards">
+    <div class="card"><span class="pill safe">Quantum safe</span><p>A hybrid key exchange. Recorded traffic should stay private even if RSA and elliptic curves are broken.</p></div>
+    <div class="card"><span class="pill fine">Harvestable</span><p>Safe from today's computers. Anyone recording it now could read it once quantum computers arrive. (Current versions label this "fine today".)</p></div>
+    <div class="card"><span class="pill exposed">Exposed</span><p>Uses encryption that is weak already, or that gives up everything recorded the moment RSA falls.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split flat">
+    <img class="shot" src="/detail.webp" width="1100" height="738" alt="One app opened in Cipher Watch, with each connection, the reason for its verdict and what you can do">
+    <div>
+      <h2>Plain reasons, not jargon</h2>
+      <ul class="ticks">
+        <li>A headline answer and a three-part bar before any list.</li>
+        <li>Open any app to see each connection, why it got its verdict and what you can do.</li>
+        <li>Real app names and icons, and site names instead of addresses where known.</li>
+        <li>Reads handshakes only: it decrypts nothing, blocks nothing and uploads nothing.</li>
+        <li>Windows: starts without administrator rights; Windows asks only when you click Start watching.</li>
+        <li>Its own network calls are a daily update check and an optional certificate probe you can switch off.</li>
+      </ul>
     </div>
   </div>
 </section>
 
-<section class="wrap split">
-  <img class="shot" src="/detail.webp" width="1100" height="738" alt="One app opened in Cipher Watch, with each connection, the reason for its verdict and what you can do">
-  <div>
-    <h2>Plain reasons, not jargon</h2>
-    <ul class="ticks">
-      <li>A headline answer and a three-part bar before any list.</li>
-      <li>Open any app to see each connection, why it got its verdict and what you can do.</li>
-      <li>Real app names and icons, and site names instead of addresses where known.</li>
-      <li>Reads handshakes only: it decrypts nothing, blocks nothing and uploads nothing.</li>
-      <li>Starts without administrator rights; Windows asks only when you click Start watching.</li>
-      <li>No driver, no Windows service, no account, no telemetry.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="band" id="pro">
-  <div class="wrap pricing">
+<section class="wrap pro" id="pro">
+  <h2>Pro: know the moment something changes</h2>
+  <p class="measure">Free shows you one minute of your PC. Apps change with every update, so Pro keeps watching, remembers what it saw and tells you when a new app starts sending traffic that could be read later.</p>
+  <div class="pricing">
     <div class="plan">
       <h3>Free</h3>
       <p class="price">£0</p>
       <ul class="ticks"><li>Live view of your PC's connections, per app and per site</li><li>All three verdicts with plain reasons</li><li>Filter to exposed connections</li><li>Sample data to look around first</li></ul>
-      <a class="button secondary" href="/download">Download</a>
+      <a class="button secondary" href="/get">Download free</a>
     </div>
     <div class="plan featured">
       <h3>Pro</h3>
       <p class="price">£9.99 <span>one-time</span></p>
-      <ul class="ticks"><li>History between sessions</li><li>Alerts when an app makes an exposed connection</li><li>Reports as CSV or HTML</li><li>Certificate details</li><li>Runs in the notification area and can start with Windows</li></ul>
+      <ul class="ticks"><li><b>History between sessions:</b> see what changed since last week</li><li><b>Alerts</b> when an app makes an exposed connection</li><li><b>Reports as CSV or HTML:</b> hand them to whoever asks for a cryptography inventory</li><li><b>Certificate details</b> for each site</li><li><b>Runs in the notification area</b> and can start with Windows</li></ul>
       ${buy}
-      <p class="small">Secure checkout by Stripe. Your key appears straight after payment and works offline, on any PC you use.</p>
+      <p class="small">Secure checkout by Stripe. Your key appears straight after payment and works offline, on any PC you use. Pay once; no subscription.</p>
     </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faq">
+    <h2>Questions</h2>
+    ${faq}
   </div>
 </section>
 
@@ -169,13 +277,96 @@ export function productPage(o: PageOptions): string {
 </section>
 </main>
 
-<footer class="wrap foot">
-  <p>Cipher Watch is made by Highbough (FBL Consulting Ltd, company 12924799, England).</p>
-  <p><a href="/privacy">Privacy policy</a> · <a href="mailto:support@highbough.org">Support: support@highbough.org</a></p>
-</footer>
+${footer()}
 </body>
 </html>`;
 }
+
+/** The download landing page at /get. /download and /download/mac stay direct downloads. */
+export function downloadPage(o: PageOptions): string {
+  const title = 'Download Cipher Watch for Windows and Mac';
+  const description =
+    'Download Cipher Watch free for Windows 10/11 or macOS 14 and see which of your apps send traffic that could be recorded now and read later by a quantum computer.';
+  const store = o.storeUrl
+    ? `<p><a class="button secondary" href="${esc(o.storeUrl)}">Get it from the Microsoft Store</a></p>`
+    : '';
+  const buy = o.onSale
+    ? `<a class="button" href="/buy">Buy Pro · £9.99 once</a>`
+    : `<a class="button secondary" href="/#enterprise">Pro coming soon: leave your email</a>`;
+  const ver = o.version ? ` Version ${esc(o.version)}.` : '';
+  return `<!doctype html>
+<html lang="en">
+<head>
+${head({ title, description, path: '/get' })}
+</head>
+<body>
+${topBar()}
+<main>
+<section class="wrap getintro">
+  <h1>Check which of your apps can be recorded now and read later.</h1>
+  <p class="lead">Free. It takes about a minute: install, click Start watching, use your computer as normal, and read the verdicts.</p>
+</section>
+
+<section class="wrap getgrid">
+  <div class="plan featured" id="windows">
+    <h2>Windows</h2>
+    <p class="small">Windows 10 and 11, 64-bit. Signed by FBL Consulting Ltd.${ver}</p>
+    <p><a class="button" href="/download">Download for Windows</a></p>
+    ${store}
+    <h3 class="sub">About the administrator prompt</h3>
+    <p>Cipher Watch starts without administrator rights, and has a demo mode with sample data that needs none. When you click <b>Start watching</b>, Windows shows an administrator prompt, because Windows allows reading a PC's network handshakes only with administrator rights. Say yes to see your own apps. Say no and nothing changes.</p>
+    <p>It installs no driver and no Windows service. It reads the opening handshake of each connection, and decrypts, blocks and uploads nothing.</p>
+  </div>
+  <div class="plan" id="mac">
+    <h2>Mac</h2>
+    <p class="small">macOS 14 or later, Apple silicon and Intel. Notarized by Apple.</p>
+    <p><a class="button" href="/download/mac">Download for Mac</a></p>
+    <h3 class="sub">About the permission prompt</h3>
+    <p>The Mac app watches connections with a network filter (a macOS system extension) that you allow in System Settings. It passes every connection through unchanged and does not decrypt, block, slow or change any traffic.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap pro">
+    <h2>After the first minute: Pro</h2>
+    <p class="measure">Free shows you what your apps are doing right now. Pro keeps watching, remembers what it saw, and tells you the moment a new app starts sending traffic that could be read later. It also exports a CSV or HTML report you can hand to whoever asks for a cryptography inventory.</p>
+    <ul class="ticks"><li>History between sessions</li><li>Alerts when an app makes an exposed connection</li><li>Reports as CSV or HTML, and certificate details</li><li>Runs in the notification area and can start with Windows</li></ul>
+    <p class="price">£9.99 <span>one-time, no subscription</span></p>
+    <p>${buy}</p>
+    <p class="small">Secure checkout by Stripe. Your key appears straight after payment and works offline, on any PC you use.</p>
+  </div>
+</section>
+
+<section class="wrap why">
+  <p class="measure">Not sure why this matters? <a href="/#why">Read why now</a>, or <a href="/#faq">see the questions people ask</a>. No account, no telemetry. <a href="/privacy">Privacy policy</a>.</p>
+</section>
+</main>
+${footer()}
+</body>
+</html>`;
+}
+
+export function sitemapXml(): string {
+  const urls = ['/', '/get', '/privacy'];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((u) => `  <url><loc>${SITE}${u}</loc></url>`)
+    .join('\n')}\n</urlset>\n`;
+}
+
+export function robotsTxt(): string {
+  return `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /thanks\nSitemap: ${SITE}/sitemap.xml\n`;
+}
+
+const EXTRA_STYLE = `
+.trust{padding:22px 0}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.facts p{margin:0;font-size:15px;color:var(--muted)}.facts b{color:var(--text)}
+.why{padding-top:56px;padding-bottom:40px}.timeline{margin:0 0 8px;padding-left:20px;max-width:820px;color:var(--muted)}.timeline li{margin:0 0 10px}.timeline b{color:var(--text)}
+.strong{color:var(--text);font-weight:600;margin-top:8px}.why .cards{margin-top:24px}
+.split.flat{padding-top:0;padding-bottom:0}
+.pro{padding-top:56px;padding-bottom:56px}.pro .pricing{max-width:860px;margin-top:20px}
+.faq{max-width:820px}details{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 18px;margin:0 0 10px}summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin:10px 0 2px}
+.getintro{padding-top:24px}.getgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding-bottom:48px;align-items:start}.getgrid .plan p{margin:0}
+@media (max-width:860px){.facts,.getgrid{grid-template-columns:1fr}}
+`;
 
 const STYLE = `
 :root{--accent:#4a3ba6;--accent-soft:#ece9fb;--text:#1d1b2e;--muted:#5d5a72;--bg:#f6f5fb;--card:#fff;--line:#e3e0f0;
@@ -241,4 +432,4 @@ h3{margin:0;font-size:20px}
 .brand,nav a{white-space:nowrap}
 @media (max-width:860px){.hero,.split,.pricing,.enterprise{grid-template-columns:1fr}.cards,.cards.two{grid-template-columns:1fr}nav a{margin-left:14px}.interest{position:static}}
 @media (max-width:520px){nav a:first-child,nav a:nth-child(2){display:none}}
-`;
+${EXTRA_STYLE}`;

@@ -3,7 +3,7 @@ import { randomInt, timingSafeEqual } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import { dayOf, signLicence } from './licence.ts';
 import { verifyStripeSignature } from './stripe.ts';
-import { LATEST_INSTALLER, MAC_INSTALLER, loadAssets, productPage } from './site.ts';
+import { LATEST_INSTALLER, MAC_INSTALLER, downloadPage, loadAssets, productPage, robotsTxt, sitemapXml } from './site.ts';
 import { privacyPage } from './privacy.ts';
 import type { Store } from './store.ts';
 
@@ -52,7 +52,21 @@ export function makeHandler(cfg: Config) {
       );
     }
 
+    if (req.method === 'GET' && path === '/get') {
+      return page(res, downloadPage({ version: cfg.latestVersion?.() ?? '', storeUrl: cfg.storeUrl ?? '', onSale: !!cfg.paymentLinkUrl }));
+    }
+
     if (req.method === 'GET' && path === '/privacy') return page(res, privacyPage());
+
+    if (req.method === 'GET' && path === '/sitemap.xml') {
+      res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' });
+      return void res.end(sitemapXml());
+    }
+
+    if (req.method === 'GET' && path === '/robots.txt') {
+      res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' });
+      return void res.end(robotsTxt());
+    }
 
     if (req.method === 'POST' && path === '/interest') {
       const body = await readBody(req, 8 * 1024);
