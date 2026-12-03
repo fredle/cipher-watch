@@ -370,17 +370,22 @@ pub struct Strings {
 
     // ---- the one-sentence answer
     pub hl_none: &'static str,
-    /// `{n}` apps, two or more
-    pub hl_clear: &'static str,
-    pub hl_clear_one: &'static str,
-    pub hl_one_one: &'static str,
-    pub hl_one_many: &'static str,
-    /// `{n}` apps, all of them
-    pub hl_all: &'static str,
-    /// `{a}` of `{b}` apps, one exposed connection
-    pub hl_part_one: &'static str,
-    /// `{a}` of `{b}` apps, several exposed connections
-    pub hl_part_many: &'static str,
+    pub hl_unrated: &'static str,
+    /// `{n}` apps, two or more, all quantum safe
+    pub hl_safe_all: &'static str,
+    pub hl_safe_one: &'static str,
+    /// `{a}` of `{b}` apps quantum safe, the rest unrated
+    pub hl_safe_part: &'static str,
+    /// `{a}` of `{b}` apps harvestable or exposed
+    pub hl_some: &'static str,
+    pub hl_every: &'static str,
+    pub hl_every_one: &'static str,
+    /// `{c}` exposed apps, two or more
+    pub hl_weak: &'static str,
+    pub hl_weak_one: &'static str,
+    pub hl_weak_it: &'static str,
+    /// `{p}` percent of rated connections harvestable or exposed
+    pub hl_share: &'static str,
 
     // ---- so what, what can I do
     pub so_safe: &'static str,
@@ -401,6 +406,24 @@ pub struct Strings {
     pub adv_unknown_open: &'static str,
     pub adv_unknown: &'static str,
     pub adv_app_safe: &'static str,
+    pub adv_fine_ssh_server: &'static str,
+    pub adv_fine_app_server: &'static str,
+    pub adv_fine_site_server: &'static str,
+    pub adv_tls12: &'static str,
+    pub adv_browser: &'static str,
+    pub blame_client: &'static str,
+    pub blame_server: &'static str,
+    pub bl_app: &'static str,
+    pub bl_server: &'static str,
+    pub bl_both: &'static str,
+    pub bl_not_seen: &'static str,
+    pub fix_windows_title: &'static str,
+    pub fix_windows: &'static str,
+    pub fix_show_how: &'static str,
+    pub fix_run_admin: &'static str,
+    pub fix_copy: &'static str,
+    pub fix_copied: &'static str,
+    pub fix_guide: &'static str,
     pub site_name_not_seen: &'static str,
     pub server_identity_key: &'static str,
 
@@ -518,9 +541,12 @@ pub struct Strings {
     pub pro_expired: &'static str,
     pub pro_invalid: &'static str,
     pub what_pro_adds: &'static str,
+    pub pro_pitch: &'static str,
+    pub pro_org: &'static str,
     pub pro_history: &'static str,
     pub pro_alerts: &'static str,
     pub pro_report: &'static str,
+    pub pro_readiness: &'static str,
     pub pro_certs: &'static str,
     pub pro_tray: &'static str,
     pub key_saved: &'static str,
@@ -602,6 +628,7 @@ pub struct Strings {
     pub col_verdict: &'static str,
     pub col_reason: &'static str,
     pub col_todo: &'static str,
+    pub col_blame: &'static str,
     pub col_tech: &'static str,
     pub col_key: &'static str,
     pub col_connections: &'static str,
@@ -613,6 +640,27 @@ pub struct Strings {
     pub rpt_title: &'static str,
     /// `{when}` `{scope}`
     pub rpt_meta: &'static str,
+    /// `{date}`
+    pub rd_title: &'static str,
+    pub rd_score: &'static str,
+    pub rd_score_note: &'static str,
+    pub rd_deadlines: &'static str,
+    pub rd_d2028: &'static str,
+    pub rd_d2029: &'static str,
+    pub rd_d2030: &'static str,
+    pub rd_dnist: &'static str,
+    pub rd_source: &'static str,
+    pub rd_col_status: &'static str,
+    pub rd_status_ready: &'static str,
+    pub rd_status_move: &'static str,
+    pub rd_status_now: &'static str,
+    pub rd_status_unrated: &'static str,
+    /// `{n}`
+    pub rd_todo: &'static str,
+    /// `{n}`
+    pub rd_fix_first: &'static str,
+    pub rd_all_ready: &'static str,
+    pub rd_footer: &'static str,
 }
 
 #[cfg(test)]
@@ -643,10 +691,14 @@ mod tests {
             leg_exposed, leg_not_rated, leg_already_open, leg_open_tip, spoken_bar, spoken_bar_open, lbl_apps,
             lbl_sites, lbl_sites_servers, lbl_connections, label_value, n_of, last_seen, since_date, and_two,
             and_more, ago_now, ago_min, ago_hour, ago_yesterday, ago_days, unknown_apps, windows_services, hl_none,
-            hl_clear, hl_clear_one, hl_one_one, hl_one_many, hl_all, hl_part_one, hl_part_many, so_safe, so_fine,
+            hl_unrated, hl_safe_all, hl_safe_one, hl_safe_part, hl_some, hl_every, hl_every_one, hl_weak, hl_weak_one,
+            hl_weak_it, hl_share, so_safe, so_fine,
             so_exposed, so_unknown, so_already_open, nothing_to_do, adv_fine_ssh, adv_fine_app, adv_fine_site,
             adv_exp_ssh, adv_exp_short_key, adv_exp_old_app, adv_exp_old_site, adv_exp_rsa, adv_exp_other,
-            adv_unknown_open, adv_unknown, adv_app_safe, site_name_not_seen, server_identity_key, r_post_quantum,
+            adv_unknown_open, adv_unknown, adv_app_safe, adv_fine_ssh_server, adv_fine_app_server, adv_fine_site_server,
+            adv_tls12, adv_browser, blame_client, blame_server, bl_app, bl_server, bl_both, bl_not_seen,
+            fix_windows_title, fix_windows, fix_show_how, fix_run_admin, fix_copy, fix_copied, fix_guide,
+            site_name_not_seen, server_identity_key, r_post_quantum,
             r_classical, r_rsa, r_static_dh, r_anonymous, r_no_reply, r_unknown_suite, r_unknown_kex, r_resumed,
             r_psk, r_already_open, r_not_recognised, r_refused, r_pq_signature, r_weak_key, r_old_version, r_null,
             r_export, r_rc4, r_des, r_old_cipher, r_no_encryption, r_short_id_key, r_id_classical,
@@ -659,8 +711,9 @@ mod tests {
             what_you_can_do_inline, server_key, cert_details, hidden_more, how_it_works, beat1_title, beat1_body,
             beat2_title, beat2_body, beat3_title, beat3_body, look_around, try_sample, preview_first, waiting_title,
             waiting_body, waiting_note, preview_waiting, dismiss, show_me, show_in_folder, back, pro_free,
-            pro_unlocked, pro_unlocked_until, pro_expired, pro_invalid, what_pro_adds, pro_history, pro_alerts,
-            pro_report, pro_certs, pro_tray, key_saved, remove_key, no_key_yet, buy_pro, buy_note, licence_key,
+            pro_unlocked, pro_unlocked_until, pro_expired, pro_invalid, what_pro_adds, pro_pitch, pro_org,
+            pro_history, pro_alerts, pro_report, pro_readiness, pro_certs, pro_tray, key_saved, remove_key, no_key_yet,
+            buy_pro, buy_note, licence_key,
             key_hint, unlock_pro, checked_locally, opt_watching, opt_certs, opt_certs_tip, opt_alerts, opt_tray,
             opt_start, opt_history, opt_only_session, opt_remove_q, opt_remove, opt_keep, opt_saved_here, opt_clear,
             auto_update, auto_update_tip, more_options, language, alert_text, alert_title, saved_text, note_session,
@@ -668,7 +721,10 @@ mod tests {
             menu_quit, e_no_answer, e_no_exe, e_autostart, e_live_windows, e_start_failed, e_no_own_exe,
             e_declined, e_relaunch, e_report_save, le_empty, le_not_key, le_damaged, le_bad_sig, le_unsupported,
             le_expired, col_app, col_path, col_site, col_port, col_address, col_verdict, col_reason, col_todo,
-            col_tech, col_key, col_connections, col_first, col_last, col_protocol, col_why, rpt_title, rpt_meta,
+            col_blame, col_tech, col_key, col_connections, col_first, col_last, col_protocol, col_why, rpt_title,
+            rpt_meta, rd_title, rd_score, rd_score_note, rd_deadlines, rd_d2028, rd_d2029, rd_d2030, rd_dnist,
+            rd_source, rd_col_status, rd_status_ready, rd_status_move, rd_status_now, rd_status_unrated, rd_todo,
+            rd_fix_first, rd_all_ready, rd_footer,
         ]
     }
 
@@ -676,9 +732,12 @@ mod tests {
     fn placeholders(name: &str) -> &'static [&'static str] {
         match name {
             "spoken_bar" => &["{a}", "{b}", "{c}", "{d}"],
-            "spoken_bar_open" | "ago_min" | "ago_hour" | "ago_days" | "hl_clear" | "hl_all" | "hidden_more" => &["{n}"],
+            "spoken_bar_open" | "ago_min" | "ago_hour" | "ago_days" | "hl_safe_all" | "hidden_more" | "rd_todo"
+            | "rd_fix_first" => &["{n}"],
             "label_value" => &["{label}", "{value}"],
-            "n_of" | "hl_part_one" | "hl_part_many" => &["{a}", "{b}"],
+            "n_of" | "hl_safe_part" | "hl_some" => &["{a}", "{b}"],
+            "hl_weak" => &["{c}"],
+            "hl_share" => &["{p}"],
             "last_seen" => &["{when}"],
             "since_date" | "pro_unlocked_until" | "pro_expired" | "le_expired" => &["{date}"],
             "and_two" => &["{a}", "{b}"],
@@ -695,7 +754,7 @@ mod tests {
             "saved_text" => &["{file}", "{folder}"],
             "key_save_failed" | "e_start_failed" | "e_relaunch" => &["{e}"],
             "e_report_save" => &["{dir}", "{e}"],
-            "rpt_title" => &["{date}"],
+            "rpt_title" | "rd_title" => &["{date}"],
             "rpt_meta" => &["{when}", "{scope}"],
             _ => &[],
         }
@@ -725,7 +784,9 @@ mod tests {
     fn other_languages_are_really_translated() {
         let english = all(Lang::En.strings());
         // Words that legitimately stay the same in many languages.
-        let same_ok = ["language", "col_port", "lbl_apps", "v_unknown", "leg_exposed"];
+        let same_ok = [
+            "language", "col_port", "lbl_apps", "v_unknown", "leg_exposed", "rd_col_status", "rd_source", "fix_guide",
+        ];
         for lang in Lang::ALL.into_iter().skip(1) {
             let same = all(lang.strings())
                 .iter()

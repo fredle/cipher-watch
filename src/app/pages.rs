@@ -196,12 +196,19 @@ impl App {
                 ui.add_space(theme::GAP);
                 theme::card(p).inner_margin(egui::Margin::symmetric(20, 16)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    theme::section_label(ui, s().what_pro_adds, p);
+                    if is_pro {
+                        theme::section_label(ui, s().what_pro_adds, p);
+                    } else {
+                        // Why, before what: one outcome line above the list.
+                        ui.add(egui::Label::new(RichText::new(s().pro_pitch).font(theme::strong()).color(p.text)).wrap());
+                        ui.add_space(4.0);
+                    }
                     ui.add_space(2.0);
                     for (icon, text) in [
                         (Icon::History, s().pro_history),
                         (Icon::Bell, s().pro_alerts),
                         (Icon::Download, s().pro_report),
+                        (Icon::Shield, s().pro_readiness),
                         (Icon::Certificate, s().pro_certs),
                         (Icon::Tray, s().pro_tray),
                     ] {
@@ -218,6 +225,10 @@ impl App {
                                 });
                             }
                         });
+                    }
+                    if !is_pro {
+                        ui.add_space(4.0);
+                        ui.add(egui::Label::new(RichText::new(s().pro_org).font(theme::small()).color(p.muted)).wrap());
                     }
                 });
                 ui.add_space(theme::GAP);

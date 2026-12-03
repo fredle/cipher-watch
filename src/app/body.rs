@@ -362,6 +362,10 @@ fn detail_ui(ui: &mut egui::Ui, d: &Detail, icon: Option<&egui::TextureHandle>, 
     });
     ui.add_space(4.0);
     advice_box(ui, d.advice, d.worst, p);
+    if d.windows_fix {
+        ui.add_space(6.0);
+        windows_fix(ui, p);
+    }
     ui.add_space(14.0);
     theme::section_label(ui, s().lbl_connections, p);
     for (i, c) in d.conns.iter().enumerate() {
@@ -382,6 +386,9 @@ fn detail_ui(ui: &mut egui::Ui, d: &Detail, icon: Option<&egui::TextureHandle>, 
         ui.add(egui::Label::new(RichText::new(&c.reason).font(theme::body()).color(p.text)).wrap());
         for more in &c.more {
             ui.add(egui::Label::new(RichText::new(more).font(theme::body()).color(p.text)).wrap());
+        }
+        if let Some(blame) = c.blame {
+            ui.add(egui::Label::new(RichText::new(blame).font(theme::small_strong()).color(p.text)).wrap());
         }
         // A connection's own advice only where it adds to the headline's:
         // a different exposed cause.
@@ -447,4 +454,46 @@ fn advice_box(ui: &mut egui::Ui, advice: &str, v: Verdict, p: Palette) {
             });
         });
     });
+}
+
+/// The Windows setting that turns on quantum-safe key exchange for apps
+/// that use Windows' own encryption, with the command behind "Show me how".
+fn windows_fix(ui: &mut egui::Ui, p: Palette) {
+    let t = s();
+    let id = ui.id().with("windows-fix");
+    let (mut open, mut copied) = ui.data(|d| d.get_temp::<(bool, bool)>(id).unwrap_or_default());
+    theme::banner(p.bg).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.horizontal_top(|ui| {
+            let (r, _) = ui.allocate_exact_size(vec2(16.0, 18.0), Sense::hover());
+            theme::paint_icon(ui.painter(), r.center(), Icon::Sliders, p.muted);
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 2.0;
+                ui.label(RichText::new(t.fix_windows_title).font(theme::small_strong()).color(p.text));
+                ui.add(egui::Label::new(RichText::new(t.fix_windows).font(theme::body()).color(p.text)).wrap());
+                if theme::disclosure(ui, t.fix_show_how, open, p).clicked() {
+                    open = !open;
+                    copied = false;
+                }
+                if open {
+                    ui.add(egui::Label::new(RichText::new(t.fix_run_admin).font(theme::small()).color(p.muted)).wrap());
+                    ui.add_space(2.0);
+                    theme::code_block(ui, view::SCHANNEL_COMMAND, p);
+                    ui.add_space(2.0);
+                    ui.horizontal(|ui| {
+                        let label = if copied { t.fix_copied } else { t.fix_copy };
+                        if theme::text_link(ui, label, p).clicked() {
+                            ui.ctx().copy_text(view::SCHANNEL_COMMAND.to_owned());
+                            copied = true;
+                        }
+                        ui.add_space(8.0);
+                        if theme::text_link(ui, t.fix_guide, p).on_hover_text(view::SCHANNEL_GUIDE).clicked() {
+                            ui.ctx().open_url(egui::OpenUrl::new_tab(view::SCHANNEL_GUIDE));
+                        }
+                    });
+                }
+            });
+        });
+    });
+    ui.data_mut(|d| d.insert_temp(id, (open, copied)));
 }

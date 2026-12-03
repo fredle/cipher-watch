@@ -378,6 +378,7 @@ impl Flow {
                 reasons: a.reasons.clone(),
                 first_seen: self.first_ms,
                 last_seen: now_ms,
+                blame: a.blame,
             },
         }
     }

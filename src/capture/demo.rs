@@ -1,11 +1,11 @@
 //! Sample findings for `--demo`, screenshots and development off Windows.
 //! Well-known Windows apps and sites with a realistic mix: most connections
-//! quantum safe or fine today, a few exposed for different reasons (an old
+//! quantum safe or harvestable (`Verdict::FineToday`), a few exposed for different reasons (an old
 //! printer, an old router, a mail server still on RSA key exchange).
 //!
 //! Every exposed example is a made-up app from a made-up vendor talking to a
 //! local device or a made-up provider. Real products and real companies'
-//! servers only ever appear as quantum safe, fine today or not rated: the
+//! servers only ever appear as quantum safe, harvestable or not rated: the
 //! screenshots must never present a real product as insecure.
 
 use std::sync::Arc;
@@ -17,7 +17,7 @@ use cipher_watch_engine::classify::{
     R_ALREADY_OPEN, R_CLASSICAL, R_NO_REPLY, R_POST_QUANTUM, R_RSA_KEY_TRANSPORT, auth_reason, ssh_kex,
 };
 use cipher_watch_engine::model::{
-    AuthKey, ClientEvidence, Finding, FindingUpdate, KexKind, KeyExchange, Protocol, SCHEMA_VERSION, Transport,
+    AuthKey, Blame, ClientEvidence, Finding, FindingUpdate, KexKind, KeyExchange, Protocol, SCHEMA_VERSION, Transport,
     Verdict, unix_ms,
 };
 use cipher_watch_engine::store::AppId;
@@ -190,6 +190,22 @@ fn tls_kex(kind: Kind) -> KeyExchange {
     KeyExchange { kind: k, name: name.into(), group, bits: None }
 }
 
+/// Who held back quantum-safe encryption in a sample. Only claimed where it
+/// is known or made up: browsers ask for it (the site said no); Windows'
+/// own components use Windows' encryption, where it is off by default; the
+/// made-up apps don't ask; the OpenSSH client asks and an old home server
+/// says no. Other real products are left unknown.
+fn demo_blame(sample: &Sample) -> Option<Blame> {
+    if matches!(sample.kind, PqTls | PqQuic | SshPq | AlreadyOpen) {
+        return None;
+    }
+    match sample.app? {
+        0 | 1 | 18 | 12 => Some(Blame::Server),
+        10 | 17 | 13 | 14 | 15 => Some(Blame::Client),
+        _ => None,
+    }
+}
+
 /// The finding the engine would produce for a sample.
 fn finding(sample: &Sample, at_ms: u64, local_port: u16) -> Finding {
     let remote = format!("{}:{}", sample.ip, sample.port).parse().expect("sample address");
@@ -207,6 +223,7 @@ fn finding(sample: &Sample, at_ms: u64, local_port: u16) -> Finding {
         reasons: vec![R_CLASSICAL.into()],
         first_seen: at_ms,
         last_seen: at_ms,
+        blame: demo_blame(sample),
     };
     let with_auth = |f: &mut Finding, key: AuthKey| {
         if let Some((exposed, reason)) = auth_reason(&key) {
@@ -387,6 +404,7 @@ pub fn start(events: Sender<Event>, wake: impl Fn() + Send + Sync + 'static) -> 
                 ev.finding.version = None;
                 ev.finding.cipher = None;
                 ev.finding.reasons = vec![R_NO_REPLY.into()];
+                ev.finding.blame = None;
                 ok &= send(Event::Finding { app: sample.app.map(app_info), update: ev });
                 settle = Some((id, sample, n + 2));
             } else {

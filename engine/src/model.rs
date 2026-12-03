@@ -15,6 +15,11 @@ pub const SCHEMA_VERSION: u32 = 1;
 /// How well a connection's encryption holds up if RSA and elliptic-curve
 /// cryptography are broken. Serialised as `"quantum_safe"`, `"fine_today"`,
 /// `"exposed"`, `"unknown"`.
+///
+/// `FineToday` is shown to users as "Harvestable" (since 0.1.3): safe from
+/// today's computers, readable later by anyone who recorded it. The variant
+/// and its wire spelling stay `fine_today` because saved history and the
+/// Mac app's records use it.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[serde(rename_all = "snake_case")]
 pub enum Verdict {
@@ -55,11 +60,26 @@ impl Verdict {
     pub fn label(self) -> &'static str {
         match self {
             Verdict::QuantumSafe => "Quantum safe",
-            Verdict::FineToday => "Fine today",
+            Verdict::FineToday => "Harvestable",
             Verdict::Exposed => "Exposed",
             Verdict::Unknown => "Unknown",
         }
     }
+}
+
+/// Why a connection did not get a post-quantum key exchange: which end held
+/// it back. Serialised as `"client"` or `"server"`. Only set when the key
+/// exchange is classical and the client's offer was seen.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum Blame {
+    /// The client (the app, when the PC is the client) did not offer a
+    /// post-quantum key exchange, or offered one but preferred a classical
+    /// one the server also had (SSH).
+    Client,
+    /// The client offered a post-quantum key exchange; the server chose a
+    /// classical one (or an older protocol version that cannot carry one).
+    Server,
 }
 
 /// Which handshake the finding came from.
@@ -283,6 +303,11 @@ pub struct Finding {
     pub first_seen: u64,
     /// Unix time in milliseconds.
     pub last_seen: u64,
+    /// Which end held back a post-quantum key exchange; `None` when the key
+    /// exchange is post-quantum, or the client's offer was not seen.
+    /// Optional, added in 0.1.3; absent from older records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blame: Option<Blame>,
 }
 
 fn default_schema() -> u32 {
@@ -353,6 +378,7 @@ mod tests {
             ],
             first_seen: 1_764_489_600_000,
             last_seen: 1_764_489_601_500,
+            blame: None,
         }
     }
 
@@ -372,6 +398,11 @@ mod tests {
         f.remote = v6;
         let json = serde_json::to_string(&f).unwrap();
         assert!(json.contains(r#""remote":"[2001:db8::1]:443""#));
+        assert_eq!(serde_json::from_str::<Finding>(&json).unwrap(), f);
+        // Blame is optional: written only when known, read back as given.
+        f.blame = Some(Blame::Server);
+        let json = serde_json::to_string(&f).unwrap();
+        assert!(json.ends_with(r#""blame":"server"}"#), "{json}");
         assert_eq!(serde_json::from_str::<Finding>(&json).unwrap(), f);
     }
 

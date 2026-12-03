@@ -15,6 +15,9 @@ struct Copy {
     status_text: &'static str,
     note: String,
     headline: String,
+    /// The red second line under a data headline ("2 of them use
+    /// encryption that is weak right now").
+    weak: Option<String>,
     detail: String,
     button: (&'static str, Icon),
     /// A problem sentence shown in the error colour.
@@ -28,6 +31,7 @@ impl App {
         let o = &self.snap.overview;
         let has_data = o.connections > 0;
         let data_headline = o.headline.clone();
+        let weak = o.weak_line.clone().filter(|_| has_data);
         let detail = match self.snap.since {
             Some(ms) if self.scope() == cipher_watch_engine::store::Scope::All => {
                 format!("{} \u{b7} {}", o.detail, fill(t.since_date, &[("date", &crate::view::short_date(ms))]))
@@ -41,6 +45,7 @@ impl App {
                 status_text: t.st_not_watching_yet,
                 note: String::new(),
                 headline: t.h_which_apps.into(),
+                weak: None,
                 detail: t.d_idle.into(),
                 button: (t.b_start, Icon::Play),
                 problem: false,
@@ -51,6 +56,7 @@ impl App {
                 status_text: t.st_not_watching,
                 note: t.note_saved.into(),
                 headline: data_headline,
+                weak: weak.clone(),
                 detail: detail.clone(),
                 button: (t.b_start, Icon::Play),
                 problem: false,
@@ -61,6 +67,7 @@ impl App {
                 status_text: t.st_waiting_windows,
                 note: String::new(),
                 headline: t.h_choose_yes.into(),
+                weak: None,
                 detail: t.d_prompt_behind.into(),
                 button: (t.b_start, Icon::Play),
                 problem: false,
@@ -71,6 +78,7 @@ impl App {
                 status_text: t.st_watching,
                 note: source.into(),
                 headline: t.h_waiting_first.into(),
+                weak: None,
                 detail: t.d_waiting.into(),
                 button: (t.b_pause, Icon::Pause),
                 problem: false,
@@ -81,6 +89,7 @@ impl App {
                 status_text: t.st_watching,
                 note: source.into(),
                 headline: data_headline,
+                weak: weak.clone(),
                 detail: detail.clone(),
                 button: (t.b_pause, Icon::Pause),
                 problem: false,
@@ -91,6 +100,7 @@ impl App {
                 status_text: t.st_paused,
                 note: t.note_kept.into(),
                 headline: if has_data { data_headline } else { t.h_paused_before.into() },
+                weak: weak.clone(),
                 detail: detail.clone(),
                 button: (t.b_resume, Icon::Play),
                 problem: false,
@@ -101,6 +111,7 @@ impl App {
                 status_text: t.st_permission,
                 note: String::new(),
                 headline: if has_data { data_headline } else { t.h_not_allowed.into() },
+                weak: weak.clone(),
                 detail: fill(t.d_needs_admin, &[("sentence", sentence), ("button", t.b_start)]),
                 button: (t.b_start, Icon::Play),
                 problem: true,
@@ -111,6 +122,7 @@ impl App {
                 status_text: t.st_stopped,
                 note: if has_data { t.note_kept.into() } else { String::new() },
                 headline: if has_data { data_headline } else { t.h_could_not_start.into() },
+                weak: weak.clone(),
                 detail: sentence.clone(),
                 button: (t.b_try_again, Icon::Retry),
                 problem: true,
@@ -121,6 +133,7 @@ impl App {
                 status_text: t.st_needs_windows,
                 note: String::new(),
                 headline: if has_data { data_headline } else { t.h_windows_only.into() },
+                weak: weak.clone(),
                 detail: t.d_sample.into(),
                 button: (t.b_show_sample, Icon::Play),
                 problem: false,
@@ -161,6 +174,9 @@ impl App {
                     }
                     ui.add_space(2.0);
                     ui.add(egui::Label::new(RichText::new(&copy.headline).font(theme::headline()).color(p.text)).wrap());
+                    if let Some(weak) = &copy.weak {
+                        ui.add(egui::Label::new(RichText::new(weak).font(theme::strong()).color(p.error)).wrap());
+                    }
                     if !copy.detail.is_empty() {
                         let color = if copy.problem { p.error } else { p.muted };
                         ui.add(egui::Label::new(RichText::new(&copy.detail).font(theme::body()).color(color)).wrap());
@@ -194,6 +210,15 @@ impl App {
                     if o.already_open > 0 {
                         theme::legend_item(ui, theme::Mark::AlreadyOpen, &o.already_open.to_string(), t.leg_already_open, p)
                             .on_hover_text(t.leg_open_tip);
+                    }
+                    // The share that can be harvested, at the right when it fits.
+                    if let Some(share) = &o.share_line {
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            let g = ui.painter().layout_no_wrap(share.clone(), theme::small_strong(), p.text);
+                            if g.size().x <= ui.available_width() {
+                                ui.label(RichText::new(share).font(theme::small_strong()).color(p.text));
+                            }
+                        });
                     }
                 });
             }

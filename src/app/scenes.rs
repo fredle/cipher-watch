@@ -26,6 +26,7 @@ impl App {
         self.kind = ListKind::Apps;
         self.query.clear();
         self.selected = None;
+        self.focus_row = None;
         self.detail = None;
         self.page = Page::Main;
         self.options_open = false;
@@ -149,6 +150,20 @@ impl App {
                     self.focus_row = Some(key.clone());
                     self.selected = Some(key);
                 }
+            }
+            // A harvestable app that didn't ask: blame and the Windows setting.
+            14 => {
+                self.fill(ctx, 15, 1);
+                self.watch = watching;
+                self.rebuild(0.0, false);
+                self.select_app("Windows Update");
+            }
+            // A browser whose sites said no.
+            15 => {
+                self.fill(ctx, 15, 1);
+                self.watch = watching;
+                self.rebuild(0.0, false);
+                self.select_app("Microsoft Edge");
             }
             _ => {
                 self.licence = licence::State::Pro { expires: None };

@@ -197,7 +197,8 @@ fn record_key(app: &AppId, f: &Finding) -> RecordKey {
         f.cipher,
         f.auth,
         f.verdict,
-        f.reasons
+        f.reasons,
+        f.blame
     ])
     .to_string();
     RecordKey {
@@ -491,6 +492,7 @@ mod tests {
             reasons: vec![format!("{verdict:?}")],
             first_seen: at,
             last_seen: at,
+            blame: None,
         }
     }
 

@@ -14,9 +14,15 @@ probe connections (below).
 | Verdict | Meaning | Triggers |
 |---|---|---|
 | `QuantumSafe` | Recorded traffic stays private even if RSA and elliptic curves break | Hybrid/PQ key exchange (X25519MLKEM768 0x11EC, SecP256r1MLKEM768 0x11EB, SecP384r1MLKEM1024 0x11ED, X25519Kyber768Draft00 0x6399; SSH mlkem768x25519-sha256, sntrup761x25519-sha512*) |
-| `FineToday` | No known practical attack; breakable by a quantum computer | Classical ECDHE/DHE key exchange (TLS 1.3 classical groups, TLS 1.2 ECDHE_*/DHE_* suites, SSH curve25519/ecdh/dh-group14+) |
+| `FineToday` (shown as "Harvestable" since 0.1.3; the serialised name stays `fine_today`) | No known practical attack; anyone recording it now could read it once quantum computers arrive | Classical ECDHE/DHE key exchange (TLS 1.3 classical groups, TLS 1.2 ECDHE_*/DHE_* suites, SSH curve25519/ecdh/dh-group14+) |
 | `Exposed` | Recorded traffic becomes readable if RSA breaks, or is weak already | TLS_RSA_* key transport, TLS < 1.2, SSL, export/NULL/RC4/3DES suites, RSA cert key < 2048 bits, SSH dh-group1 / rsa1024 kex |
 | `Unknown` | Encrypted but handshake not understood / not seen | everything else on a watched port |
+
+Each classical connection also carries `blame` (0.1.3): `client` when the
+ClientHello offered no post-quantum group (TLS/QUIC) or the SSH client listed
+no post-quantum kex (or put a classical one first that the server also had),
+`server` when the client offered one and the server chose classical. Absent
+when the key exchange is post-quantum or the client's offer was not seen.
 
 Separate from the verdict, each connection carries `auth`: the server's
 identity key type and size (RSA-2048, ECDSA-P256, Ed25519, ML-DSA...) when

@@ -1172,6 +1172,24 @@ pub fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgba_unmultiplied(mix(a.r(), b.r()), mix(a.g(), b.g()), mix(a.b(), b.b()), mix(a.a(), b.a()))
 }
 
+/// Fixed-width text, for commands the user copies.
+pub fn mono() -> FontId {
+    FontId::monospace(SMALL_SIZE)
+}
+
+/// A command shown in fixed-width text on the track colour, selectable.
+pub fn code_block(ui: &mut egui::Ui, text: &str, p: Palette) -> egui::Response {
+    egui::Frame::new()
+        .fill(p.track)
+        .corner_radius(CONTROL_RADIUS)
+        .inner_margin(egui::Margin::symmetric(10, 6))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.add(egui::Label::new(egui::RichText::new(text).font(mono()).color(p.text)).wrap().selectable(true))
+        })
+        .inner
+}
+
 /// A soft banner frame for alerts and confirmations.
 pub fn banner(fill: Color32) -> egui::Frame {
     egui::Frame::new()

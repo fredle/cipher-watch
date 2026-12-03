@@ -15,7 +15,7 @@
 //! Any `Exposed` finding wins over the key-exchange verdict. An RSA or
 //! elliptic-curve identity key on its own only adds a note.
 
-use crate::model::{AuthAlgorithm, AuthKey, Finding, KexKind, KeyExchange, Verdict};
+use crate::model::{AuthAlgorithm, AuthKey, Blame, Finding, KexKind, KeyExchange, Verdict};
 use crate::ssh;
 use crate::suites::{BulkWeakness, GroupClass, SuiteKx, group_info, suite_info, version_name};
 use crate::tls::{self, ServerKeyExchange};
@@ -63,6 +63,8 @@ pub struct Assessment {
     pub cipher: Option<String>,
     pub auth: Option<AuthKey>,
     pub server_name: Option<String>,
+    /// Which end held back a post-quantum key exchange (see [`Blame`]).
+    pub blame: Option<Blame>,
 }
 
 impl Assessment {
@@ -76,6 +78,7 @@ impl Assessment {
             cipher: None,
             auth: None,
             server_name: None,
+            blame: None,
         }
     }
 }
@@ -248,6 +251,7 @@ pub fn classify_tls(hs: &tls::Handshake) -> Assessment {
             // final ServerHello must use.
             let mut a = classify_tls13(hrr, hrr.key_share_group, hs);
             a.server_name = server_name;
+            a.blame = tls_blame(hs, &a.key_exchange);
             return a;
         }
         (None, None) => {
@@ -267,7 +271,63 @@ pub fn classify_tls(hs: &tls::Handshake) -> Assessment {
         classify_tls12(sh, hs)
     };
     a.server_name = server_name;
+    a.blame = tls_blame(hs, &a.key_exchange);
     a
+}
+
+/// True for key exchanges that already have post-quantum protection.
+fn is_pq_kex(kind: KexKind) -> bool {
+    matches!(kind, KexKind::Hybrid | KexKind::PostQuantum)
+}
+
+/// True when the key exchange is a classical one the blame question applies
+/// to (not post-quantum, not unknown, not a resumed or pre-shared key).
+fn blameable(kind: KexKind) -> bool {
+    !is_pq_kex(kind) && !matches!(kind, KexKind::Unknown | KexKind::PreSharedKey)
+}
+
+/// True for a TLS group with post-quantum protection (hybrid or ML-KEM).
+pub fn is_pq_group(code: u16) -> bool {
+    group_info(code).is_some_and(|g| matches!(g.class, GroupClass::Hybrid | GroupClass::PostQuantum))
+}
+
+/// Who held back a post-quantum key exchange in a TLS (or QUIC) handshake:
+/// the client, when its ClientHello offered no post-quantum group (in
+/// supported_groups or key_share); otherwise the server, which chose a
+/// classical group or a TLS version (1.2 or older) that cannot carry one.
+/// `None` when the key exchange is post-quantum or unknown, or the
+/// ClientHello was not seen.
+pub fn tls_blame(hs: &tls::Handshake, kex: &KeyExchange) -> Option<Blame> {
+    if !blameable(kex.kind) {
+        return None;
+    }
+    let ch = hs.client_hello.as_ref()?;
+    let offered = ch.supported_groups.iter().chain(&ch.key_share_groups).any(|g| is_pq_group(*g));
+    Some(if offered { Blame::Server } else { Blame::Client })
+}
+
+/// True for an SSH key exchange name with post-quantum protection.
+pub fn is_pq_ssh_kex(name: &str) -> bool {
+    is_pq_kex(ssh_kex(name, None).0.kind)
+}
+
+/// Who held back a post-quantum key exchange in an SSH handshake. SSH picks
+/// the first algorithm in the client's list that the server also has, so:
+/// the client is to blame when it lists no post-quantum method, or lists one
+/// the server also has but put a classical one first; the server when the
+/// client lists post-quantum methods and the server has none of them.
+pub fn ssh_blame(hs: &ssh::Handshake, kex: &KeyExchange) -> Option<Blame> {
+    if !blameable(kex.kind) {
+        return None;
+    }
+    let client = hs.client.kexinit.as_ref()?;
+    let server = hs.server.kexinit.as_ref()?;
+    let client_pq: Vec<&String> = client.kex.iter().filter(|n| is_pq_ssh_kex(n)).collect();
+    if client_pq.is_empty() || client_pq.iter().any(|n| server.kex.contains(n)) {
+        Some(Blame::Client)
+    } else {
+        Some(Blame::Server)
+    }
 }
 
 fn classify_tls13(sh: &tls::ServerHello, group: Option<u16>, hs: &tls::Handshake) -> Assessment {
@@ -303,6 +363,7 @@ fn classify_tls13(sh: &tls::ServerHello, group: Option<u16>, hs: &tls::Handshake
         cipher: Some(suite_name(sh.cipher_suite)),
         auth: hs.certificate.as_ref().map(|c| c.key.clone()),
         server_name: None,
+        blame: None,
     }
 }
 
@@ -388,6 +449,7 @@ fn classify_tls12(sh: &tls::ServerHello, hs: &tls::Handshake) -> Assessment {
         cipher: Some(suite_name(sh.cipher_suite)),
         auth: hs.certificate.as_ref().map(|c| c.key.clone()),
         server_name: None,
+        blame: None,
     }
 }
 
@@ -548,6 +610,7 @@ pub fn classify_ssh(hs: &ssh::Handshake) -> Assessment {
         add_auth(&mut v, key);
     }
     let (verdict, reasons) = v.finish();
+    let blame = ssh_blame(hs, &key_exchange);
     Assessment {
         verdict,
         reasons,
@@ -556,6 +619,7 @@ pub fn classify_ssh(hs: &ssh::Handshake) -> Assessment {
         cipher: neg.cipher,
         auth,
         server_name: None,
+        blame,
     }
 }
 
@@ -912,6 +976,7 @@ mod tests {
             reasons: a.reasons,
             first_seen: 0,
             last_seen: 0,
+            blame: a.blame,
         };
         apply_auth(&mut f, AuthKey::ecdsa("P256", Some(256)));
         assert_eq!(f.verdict, QuantumSafe);
@@ -920,6 +985,64 @@ mod tests {
         assert_eq!(f.verdict, Exposed);
         assert_eq!(f.reasons.len(), 2, "{:?}", f.reasons);
         assert!(f.reasons[0].contains("1024"));
+    }
+
+    #[test]
+    fn blame_tls_client_or_server() {
+        // Client offered only x25519: the app didn't ask.
+        let hs = |offered: &[u16], shares: &[u16], chosen: u16| Handshake {
+            client_hello: parse_client_hello(&client_hello_bytes(Some("a.example"), offered, shares)),
+            server_hello: parse_server_hello(&server_hello_bytes(0x0303, 0x1301, &[chosen])),
+            ..Default::default()
+        };
+        assert_eq!(classify_tls(&hs(&[0x001D, 0x0017], &[0x001D], 0x001D)).blame, Some(Blame::Client));
+        // Client offered X25519MLKEM768 (share and group); server chose x25519.
+        assert_eq!(classify_tls(&hs(&[0x11EC, 0x001D], &[0x11EC, 0x001D], 0x001D)).blame, Some(Blame::Server));
+        // Offered in supported_groups only, no share: still the server's choice.
+        assert_eq!(classify_tls(&hs(&[0x11EC, 0x001D], &[0x001D], 0x001D)).blame, Some(Blame::Server));
+        // Post-quantum result: nobody to blame.
+        assert_eq!(classify_tls(&hs(&[0x11EC], &[0x11EC], 0x11EC)).blame, None);
+        // ClientHello not seen: unknown.
+        assert_eq!(tls13(0x001D).blame, Some(Blame::Client), "the helper sends a ClientHello with only that group");
+        let only_server = Handshake {
+            server_hello: parse_server_hello(&server_hello_bytes(0x0303, 0x1301, &[0x001D])),
+            ..Default::default()
+        };
+        assert_eq!(classify_tls(&only_server).blame, None);
+        // TLS 1.2 chosen although the client offered a hybrid group: the server.
+        let hs12 = Handshake {
+            client_hello: parse_client_hello(&client_hello_bytes(None, &[0x11EC, 0x001D], &[0x11EC])),
+            server_hello: parse_server_hello(&server_hello_bytes(0x0303, 0xC02F, &[])),
+            server_key_exchange: Some(ServerKeyExchange::NamedCurve(0x001D)),
+            ..Default::default()
+        };
+        let a = classify_tls(&hs12);
+        assert_eq!((a.verdict, a.blame), (FineToday, Some(Blame::Server)));
+        // Real captures carry a ClientHello.
+        assert!(classify_tls(&handshake("tls13-x25519")).blame.is_some());
+        assert_eq!(classify_tls(&handshake("tls13-x25519")).blame, Some(Blame::Client));
+    }
+
+    #[test]
+    fn blame_ssh_follows_negotiation() {
+        use crate::ssh::{Handshake as SshHs, KexInit, Side};
+        let side = |kex: &[&str]| Side {
+            kexinit: Some(KexInit { kex: kex.iter().map(|s| s.to_string()).collect(), ..Default::default() }),
+            ..Default::default()
+        };
+        let classical = KeyExchange::new(KexKind::EllipticCurve, "curve25519-sha256");
+        let hs = |c: &[&str], s: &[&str]| SshHs { client: side(c), server: side(s) };
+        // Client lists no post-quantum method.
+        assert_eq!(ssh_blame(&hs(&["curve25519-sha256"], &["mlkem768x25519-sha256", "curve25519-sha256"]), &classical), Some(Blame::Client));
+        // Client lists one, the server has none.
+        assert_eq!(ssh_blame(&hs(&["mlkem768x25519-sha256", "curve25519-sha256"], &["curve25519-sha256"]), &classical), Some(Blame::Server));
+        // Both have one, but the client put a classical one first.
+        assert_eq!(ssh_blame(&hs(&["curve25519-sha256", "mlkem768x25519-sha256"], &["mlkem768x25519-sha256", "curve25519-sha256"]), &classical), Some(Blame::Client));
+        // Post-quantum chosen, or one side unseen: none.
+        let pq = KeyExchange::new(KexKind::Hybrid, "mlkem768x25519-sha256");
+        assert_eq!(ssh_blame(&hs(&["mlkem768x25519-sha256"], &["mlkem768x25519-sha256"]), &pq), None);
+        let one_side = SshHs { client: side(&["curve25519-sha256"]), server: Side::default() };
+        assert_eq!(ssh_blame(&one_side, &classical), None);
     }
 
     #[test]

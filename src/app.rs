@@ -42,7 +42,7 @@ const MIN_HEIGHT: f32 = 620.0;
 /// How many scenes screenshot mode captures (see `show_scene`).
 const SHOT_SCENES: usize = 4;
 /// With `--review`, screenshot mode also captures every designed state.
-const REVIEW_SCENES: usize = 14;
+const REVIEW_SCENES: usize = 16;
 /// The list is rebuilt at most this often while connections stream in.
 const REBUILD_SECS: f64 = 0.25;
 /// History is saved at most this often (Pro).
