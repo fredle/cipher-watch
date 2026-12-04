@@ -64,6 +64,14 @@ export class Store {
     return this.db.prepare('SELECT 1 FROM licences WHERE key_id = ?').get(keyId) !== undefined;
   }
 
+  licenceCount(): number {
+    return Number((this.db.prepare('SELECT count(*) AS n FROM licences').get() as { n?: number } | undefined)?.n ?? 0);
+  }
+
+  allInterestCount(): number {
+    return this.interestCount('');
+  }
+
   addInterest(i: Interest): void {
     this.db
       .prepare('INSERT INTO interest (email, organisation, devices, note, created_at) VALUES (?, ?, ?, ?, ?)')

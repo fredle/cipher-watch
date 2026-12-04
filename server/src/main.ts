@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import { makeHandler } from './app.ts';
 import { signingKeyFromHex } from './licence.ts';
 import { Store } from './store.ts';
+import { Analytics } from './analytics.ts';
+import { CIPHER_WATCH_METRICS } from './metrics.ts';
+import { join } from 'node:path';
+import { mkdirSync } from 'node:fs';
 
 const port = Number(process.env.PORT ?? 8080);
 const keyFile = process.env.LICENCE_KEY_FILE ?? '/run/secrets/licence-signing.key';
@@ -26,7 +30,13 @@ async function refreshVersion(): Promise<void> {
 void refreshVersion();
 setInterval(() => void refreshVersion(), 3_600_000).unref();
 
+const dataDir = process.env.DATA_DIR ?? './data';
+mkdirSync(dataDir, { recursive: true });
+const analytics = new Analytics(join(dataDir, 'analytics.db'), { app: 'cipher-watch', metrics: CIPHER_WATCH_METRICS });
+
 const handle = makeHandler({
+  analytics,
+  analyticsToken: process.env.ANALYTICS_TOKEN,
   storeUrl: process.env.STORE_URL ?? '',
   latestVersion: () => latestVersion,
   paymentLinkUrl: process.env.STRIPE_PAYMENT_LINK_URL ?? '',
@@ -34,7 +44,7 @@ const handle = makeHandler({
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
   adminToken: process.env.ADMIN_TOKEN ?? '',
   signingKey: signingKeyFromHex(readFileSync(keyFile, 'utf8')),
-  store: new Store(process.env.DATA_DIR ?? './data'),
+  store: new Store(dataDir),
 });
 
 const server = createServer((req, res) => {
@@ -47,5 +57,8 @@ const server = createServer((req, res) => {
 
 server.listen(port, () => console.log(`listening on :${port}`));
 for (const sig of ['SIGTERM', 'SIGINT'] as const) {
-  process.on(sig, () => server.close(() => process.exit(0)));
+  process.on(sig, () => server.close(() => {
+      analytics.close();
+      process.exit(0);
+    }));
 }

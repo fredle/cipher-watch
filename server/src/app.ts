@@ -6,6 +6,8 @@ import { verifyStripeSignature } from './stripe.ts';
 import { LATEST_INSTALLER, MAC_INSTALLER, downloadPage, loadAssets, productPage, robotsTxt, sitemapXml } from './site.ts';
 import { privacyPage } from './privacy.ts';
 import type { Store } from './store.ts';
+import { Analytics } from './analytics.ts';
+import { CIPHER_WATCH_METRICS } from './metrics.ts';
 
 export type Config = {
   /** Stripe Payment Link the app's "Buy Pro" sends people to (https://buy.stripe.com/...). */
@@ -22,6 +24,10 @@ export type Config = {
   storeUrl?: string;
   /** The newest released version, for the product page; may be empty. */
   latestVersion?: () => string;
+  /** Usage metrics; defaults to a throwaway in-memory one (tests). */
+  analytics?: Analytics;
+  /** ANALYTICS_TOKEN: bearer token for GET /internal/analytics (404 when unset). */
+  analyticsToken?: string;
 };
 
 type Session = {
@@ -36,11 +42,18 @@ const MAX_BODY = 512 * 1024;
 // All routes. Kept apart from main.ts so tests can call it without a socket.
 export function makeHandler(cfg: Config) {
   const assets = loadAssets();
-  return async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const analytics = cfg.analytics ?? new Analytics(':memory:', { app: 'cipher-watch', metrics: CIPHER_WATCH_METRICS });
+  analytics.gauge('licences_total', () => cfg.store.licenceCount());
+  analytics.gauge('interest_total', () => cfg.store.allInterestCount());
+  const count = (key: string) => analytics.count(key);
+  // Every request feeds the HTTP health numbers (not the analytics route itself).
+  return analytics.wrap(async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (analytics.serve(req, res, cfg.analyticsToken)) return;
     const url = new URL(req.url ?? '/', 'http://localhost');
     const path = url.pathname;
 
     if (req.method === 'GET' && path === '/') {
+      count('product_views');
       return page(
         res,
         productPage({
@@ -53,6 +66,7 @@ export function makeHandler(cfg: Config) {
     }
 
     if (req.method === 'GET' && path === '/get') {
+      count('download_page_views');
       return page(res, downloadPage({ version: cfg.latestVersion?.() ?? '', storeUrl: cfg.storeUrl ?? '', onSale: !!cfg.paymentLinkUrl }));
     }
 
@@ -74,10 +88,11 @@ export function makeHandler(cfg: Config) {
       const field = (k: string, max: number) => (form.get(k) ?? '').trim().slice(0, max);
       const email = field('email', 200);
       // "website" is a hidden field people never fill in; bots do.
-      if (field('website', 200)) return redirect(res, '/?interest=thanks#enterprise');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return redirect(res, '/?interest=check#enterprise');
+      if (field('website', 200)) return count('interest_rejected'), redirect(res, '/?interest=thanks#enterprise');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return count('interest_rejected'), redirect(res, '/?interest=check#enterprise');
       // A crude ceiling so a flood can't fill the disk.
       if (cfg.store.interestCount(new Date(Date.now() - 86_400_000).toISOString()) >= 200) {
+        count('interest_rejected');
         return redirect(res, '/?interest=thanks#enterprise');
       }
       cfg.store.addInterest({
@@ -87,15 +102,18 @@ export function makeHandler(cfg: Config) {
         note: field('note', 2000),
         createdAt: new Date().toISOString(),
       });
+      count('interest_submitted');
       return redirect(res, '/?interest=thanks#enterprise');
     }
 
     if (req.method === 'GET' && path === '/download') {
+      count('downloads_win');
       res.writeHead(302, { location: LATEST_INSTALLER, 'cache-control': 'no-store' });
       return void res.end();
     }
 
     if (req.method === 'GET' && path === '/download/mac') {
+      count('downloads_mac');
       res.writeHead(302, { location: MAC_INSTALLER, 'cache-control': 'no-store' });
       return void res.end();
     }
@@ -110,21 +128,24 @@ export function makeHandler(cfg: Config) {
 
     if (req.method === 'GET' && path === '/buy') {
       if (!cfg.paymentLinkUrl) return json(res, 503, { error: 'not on sale yet' });
+      count('buy_clicks');
       res.writeHead(302, { location: cfg.paymentLinkUrl, 'cache-control': 'no-store' });
       return void res.end();
     }
 
     if (req.method === 'POST' && path === '/stripe/webhook') {
       const body = await readBody(req);
-      if (!body) return json(res, 413, { error: 'too large' });
+      if (!body) return count('webhooks_rejected'), json(res, 413, { error: 'too large' });
       const sigHeader = req.headers['stripe-signature'];
       if (!verifyStripeSignature(body, Array.isArray(sigHeader) ? sigHeader[0] : sigHeader, cfg.webhookSecret)) {
+        count('webhooks_rejected');
         return json(res, 400, { error: 'bad signature' });
       }
+      count('webhooks_ok');
       const event = JSON.parse(body.toString('utf8')) as { type?: string; data?: { object?: Session } };
       if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
         const s = event.data?.object ?? {};
-        if (s.id && s.payment_link === cfg.paymentLinkId && s.payment_status === 'paid') issue(cfg, s);
+        if (s.id && s.payment_link === cfg.paymentLinkId && s.payment_status === 'paid') issue(cfg, s, analytics);
       }
       return json(res, 200, { received: true });
     }
@@ -132,26 +153,29 @@ export function makeHandler(cfg: Config) {
     if (req.method === 'GET' && path === '/thanks') {
       const sessionId = url.searchParams.get('session_id') ?? '';
       const found = /^cs_[A-Za-z0-9_]{10,200}$/.test(sessionId) ? cfg.store.bySession(sessionId) : undefined;
+      count(found ? 'thanks_key_shown' : 'thanks_waiting');
       return html(res, found ? thanksPage(found.licence) : waitingPage());
     }
 
     if (req.method === 'GET' && path === '/admin/interest') {
       if (!authorised(req, cfg.adminToken)) return json(res, 401, { error: 'unauthorised' });
+      count('admin_lookups');
       return json(res, 200, cfg.store.allInterest());
     }
 
     if (req.method === 'GET' && path === '/admin/licences') {
       if (!authorised(req, cfg.adminToken)) return json(res, 401, { error: 'unauthorised' });
+      count('admin_lookups');
       const email = url.searchParams.get('email') ?? '';
       return json(res, 200, cfg.store.byEmail(email));
     }
 
     json(res, 404, { error: 'not found' });
-  };
+  });
 }
 
 /** Makes and stores the key for a paid session, once. */
-export function issue(cfg: Config, s: Session) {
+export function issue(cfg: Config, s: Session, analytics?: Analytics) {
   const existing = cfg.store.bySession(s.id!);
   if (existing) return existing;
   let keyId = 0;
@@ -159,6 +183,7 @@ export function issue(cfg: Config, s: Session) {
   const now = new Date();
   const name = (s.customer_details?.name ?? '').trim();
   const licence = signLicence(cfg.signingKey, { keyId, issuedDay: dayOf(now), expiresDay: null, label: name });
+  analytics?.count('licences_issued');
   return cfg.store.save({
     sessionId: s.id!,
     keyId,

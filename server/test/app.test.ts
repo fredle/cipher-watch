@@ -185,3 +185,41 @@ test('privacy policy page', async () => {
     assert.ok(!text.includes('github.com'), 'policy no longer points at GitHub');
   });
 });
+
+test('analytics: instrumented routes count, and /internal/analytics reports them', async () => {
+  const { Analytics } = await import('../src/analytics.ts');
+  const { CIPHER_WATCH_METRICS } = await import('../src/metrics.ts');
+  const analytics = new Analytics(':memory:', { app: 'cipher-watch', metrics: CIPHER_WATCH_METRICS, log: () => {} });
+  const cfg: Config = {
+    paymentLinkUrl: 'https://buy.stripe.com/test_abc',
+    paymentLinkId: 'plink_cw',
+    webhookSecret: 'whsec_test',
+    adminToken: 'admin-secret',
+    signingKey: TEST_KEY,
+    store: new Store(null),
+    analytics,
+    analyticsToken: 'an-secret',
+  };
+  const handle = makeHandler(cfg);
+  const server = createServer((req, res) => void handle(req, res));
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    await fetch(`${base}/`);
+    await fetch(`${base}/download`, { redirect: 'manual' });
+    await fetch(`${base}/buy`, { redirect: 'manual' });
+    await fetch(`${base}/stripe/webhook`, { method: 'POST', body: '{}' });
+    const bad = await fetch(`${base}/internal/analytics`, { headers: { authorization: 'Bearer nope' } });
+    assert.equal(bad.status, 401);
+    const ok = await fetch(`${base}/internal/analytics`, { headers: { authorization: 'Bearer an-secret' } });
+    assert.equal(ok.status, 200);
+    const r = (await ok.json()) as { totals: Record<string, { today: number }>; gauges: Record<string, number> };
+    assert.equal(r.totals.product_views!.today, 1);
+    assert.equal(r.totals.downloads_win!.today, 1);
+    assert.equal(r.totals.buy_clicks!.today, 1);
+    assert.equal(r.totals.webhooks_rejected!.today, 1);
+    assert.equal(r.gauges.licences_total, 0);
+  } finally {
+    server.close();
+  }
+});
