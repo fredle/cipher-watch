@@ -42,6 +42,9 @@ pub struct Settings {
     /// Display language; `None` follows Windows.
     #[serde(default)]
     pub language: Option<crate::i18n::Lang>,
+    /// "Rate it on the Store" bookkeeping (src/rate.rs). Local only.
+    #[serde(default)]
+    pub rate: crate::rate::RateState,
 }
 
 fn default_true() -> bool {
@@ -62,6 +65,7 @@ impl Default for Settings {
             show_history: false,
             has_watched: false,
             language: None,
+            rate: Default::default(),
         }
     }
 }
@@ -112,6 +116,7 @@ mod tests {
             show_history: true,
             has_watched: true,
             language: Some(crate::i18n::Lang::ZhHant),
+            rate: crate::rate::RateState { good_sessions: 2, shown_version: "0.1.4".into(), closed: true },
         };
         let json = serde_json::to_string(&s).unwrap();
         assert_eq!(parse(&json), Some(s));

@@ -54,6 +54,12 @@ const MAX_PROBE_PENDING: usize = 4_096;
 
 /// The app's own icon for the title bar and taskbar, drawn by
 /// `assets/make-icon.ps1`. Without it the window shows egui's logo.
+/// Microsoft Store product id, for the review link (src/rate.rs).
+const STORE_ID: &str = "XPFBZ2C60JCQ85";
+/// Live watching, uninterrupted and with results, for this long before the
+/// session counts as a good one (src/rate.rs).
+const GOOD_WATCH_SECS: f64 = 600.0;
+
 const ICON_RGBA: &[u8] = include_bytes!("../assets/icon-64.rgba");
 
 fn window_icon() -> egui::IconData {
@@ -154,6 +160,12 @@ pub struct App {
     version: String,
     /// "What would make this better?" (src/feedback.rs).
     feedback: crate::feedback::Feedback,
+    /// The "Rate it on the Store" line (src/rate.rs).
+    rate: crate::rate::RatePrompt,
+    /// When live watching last started or recovered without a problem.
+    good_since: Option<f64>,
+    /// Something failed this session: no rating line.
+    had_problem: bool,
     shots: Option<Shots>,
     review: bool,
 
@@ -263,6 +275,9 @@ impl App {
             settings,
             lang,
             version: crate::update::current_version(),
+            rate: Default::default(),
+            good_since: None,
+            had_problem: false,
             feedback: {
                 let mut f = crate::feedback::Feedback::default();
                 f.set_texts(lang.feedback_texts());
@@ -829,6 +844,38 @@ impl App {
 
     /// Per-frame bookkeeping: events in, view rebuilt when due, history
     /// saved, and repaints requested only while something changes.
+    /// The "Rate it on the Store" signals (src/rate.rs). A good session is
+    /// live watching with results, for ten minutes, nothing failing, never the
+    /// sample data. Any failure, a problem toast or the feedback box takes the
+    /// line away for this session.
+    fn rate_tick(&mut self, now: f64) {
+        let failing = matches!(self.watch, Watch::Failed(_) | Watch::NeedsAdmin(_))
+            || self.toast.as_ref().is_some_and(|t| matches!(t.kind, ToastKind::Problem))
+            || self.licence_error.is_some();
+        if failing {
+            self.had_problem = true;
+        }
+        if self.had_problem || self.feedback.in_use() {
+            self.rate.bad_moment();
+            self.good_since = None;
+            return;
+        }
+        let watching = self.watch == Watch::Running(CaptureState::Watching)
+            && !self.is_demo()
+            && !self.snap.app_rows.is_empty()
+            && self.shots.is_none();
+        if !watching {
+            self.good_since = None;
+            return;
+        }
+        let since = *self.good_since.get_or_insert(now);
+        if now - since >= GOOD_WATCH_SECS
+            && self.rate.good_moment(&mut self.settings.rate, &self.version, STORE_ID)
+        {
+            self.save();
+        }
+    }
+
     fn tick(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
         self.tray_tick(ctx);
@@ -853,6 +900,7 @@ impl App {
                 ctx.request_repaint();
             }
         }
+        self.rate_tick(now);
         if self.history_dirty && self.save_clock.elapsed().as_secs_f64() > SAVE_SECS {
             self.save_history();
         }
@@ -884,6 +932,19 @@ impl eframe::App for App {
             .show_separator_line(false)
             .show(ui_root, |ui| self.footer(ui));
         self.feedback.show(&ctx, &self.version, self.shots.is_some());
+        if self.rate.visible() && self.page == Page::Main && !self.settings.rate.closed {
+            let lang = self.lang.code();
+            let mut changed = false;
+            egui::Panel::bottom("rate")
+                .frame(egui::Frame::new().fill(p.bg).inner_margin(egui::Margin::symmetric(16, 0)))
+                .show_separator_line(false)
+                .show(ui_root, |ui| {
+                    changed = self.rate.show(ui, &mut self.settings.rate, STORE_ID, Some(lang), false);
+                });
+            if changed {
+                App::save(self);
+            }
+        }
         if self.options_open && self.page == Page::Main {
             egui::Panel::bottom("options")
                 .frame(egui::Frame::new().fill(p.bg).inner_margin(egui::Margin { left: 16, right: 16, top: 0, bottom: 0 }))

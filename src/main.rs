@@ -14,6 +14,7 @@ mod export;
 mod feedback;
 mod i18n;
 mod licence;
+mod rate;
 mod settings;
 mod shots;
 mod theme;

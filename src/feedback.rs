@@ -156,6 +156,11 @@ impl Feedback {
         }
     }
 
+    /// Whether the box is on screen or being used (the rating line stays away).
+    pub fn in_use(&self) -> bool {
+        !matches!(self.state, State::Closed)
+    }
+
     pub fn open(&mut self) {
         if matches!(self.state, State::Closed | State::Sent) {
             if matches!(self.state, State::Sent) {
