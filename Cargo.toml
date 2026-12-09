@@ -10,6 +10,8 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
 velopack = "1.2"
+# Sends the in-app feedback note (src/feedback.rs).
+ureq = "3"
 # Portable detection engine (TLS/QUIC/SSH parsing, verdicts, probe, store).
 # Its own crate so it builds and tests on any OS without eframe:
 # `cd engine && cargo test`.

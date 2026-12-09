@@ -152,6 +152,8 @@ pub struct App {
     /// The display language: the setting, else Windows' own.
     lang: Lang,
     version: String,
+    /// "What would make this better?" (src/feedback.rs).
+    feedback: crate::feedback::Feedback,
     shots: Option<Shots>,
     review: bool,
 
@@ -261,6 +263,11 @@ impl App {
             settings,
             lang,
             version: crate::update::current_version(),
+            feedback: {
+                let mut f = crate::feedback::Feedback::default();
+                f.set_texts(lang.feedback_texts());
+                f
+            },
             shots,
             review: args.iter().any(|a| a == "--review"),
             store: Store::new(),
@@ -371,6 +378,7 @@ impl App {
     /// language are loaded.
     fn set_language(&mut self, lang: Lang, ctx: &egui::Context) {
         self.lang = lang;
+        self.feedback.set_texts(lang.feedback_texts());
         i18n::set(lang);
         theme::install_fonts(ctx, &[lang, Lang::system()]);
         self.settings.language = Some(lang);
@@ -875,6 +883,7 @@ impl eframe::App for App {
             .frame(egui::Frame::new().fill(p.bg).inner_margin(egui::Margin::symmetric(16, 8)))
             .show_separator_line(false)
             .show(ui_root, |ui| self.footer(ui));
+        self.feedback.show(&ctx, &self.version, self.shots.is_some());
         if self.options_open && self.page == Page::Main {
             egui::Panel::bottom("options")
                 .frame(egui::Frame::new().fill(p.bg).inner_margin(egui::Margin { left: 16, right: 16, top: 0, bottom: 0 }))

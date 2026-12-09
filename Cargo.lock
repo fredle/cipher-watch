@@ -662,6 +662,7 @@ dependencies = [
  "eframe",
  "serde",
  "serde_json",
+ "ureq",
  "velopack",
  "windows-sys 0.61.2",
  "winresource",

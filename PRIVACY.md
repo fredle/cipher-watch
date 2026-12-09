@@ -10,7 +10,7 @@ Microsoft Store listing.
 In short: Cipher Watch looks at your PC's own network connections, keeps the
 results on your PC, and sends nothing about you anywhere. It has no account
 and no telemetry. The only server of the publisher's is the licence server
-that issues Pro keys to people who buy one (see "Buying Pro" below).
+that issues Pro keys to people who buy one (see "Buying Pro" below). The optional feedback box sends a note only when you press Send.
 
 ## Cipher Watch for Mac
 
@@ -55,7 +55,7 @@ None of this is sent to the publisher or to anyone else.
 
 ## Network calls the app makes itself
 
-There are exactly two kinds.
+There are exactly three kinds.
 
 1. **Update check.** When "Automatically update" is on, about once a day the
    app asks the publisher's download server (dl.highbough.org, hosted on
@@ -71,6 +71,8 @@ There are exactly two kinds.
    already asked for. Nothing about you, your other connections or your
    findings is sent. Probes are cached and rate limited, and you can switch
    the probe off in the app. It is on by default.
+
+3. **Feedback note (optional).** Only if you open "What would make this better?" in the footer and press Send, the app posts your note and the app version to the publisher's feedback service (feedback.highbough.org). No name, email, connection or finding is sent, and nothing is sent unless you press Send.
 
 The app makes no other network calls.
 

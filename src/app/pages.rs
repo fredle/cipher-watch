@@ -413,6 +413,8 @@ impl App {
                 } else if self.page == Page::Main && theme::text_link(ui, t.unlock_pro, p).clicked() {
                     self.page = Page::Pro;
                 }
+                ui.add_space(8.0);
+                self.feedback.link(ui);
             });
         });
     }
