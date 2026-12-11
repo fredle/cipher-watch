@@ -72,6 +72,12 @@ export function makeHandler(cfg: Config) {
 
     if (req.method === 'GET' && path === '/privacy') return page(res, privacyPage());
 
+    // The Store listing's support URL: one support page for every Highbough app.
+    if ((req.method === 'GET' || req.method === 'HEAD') && path === '/support') {
+      res.writeHead(302, { location: 'https://highbough.org/support/cipher-watch', 'cache-control': 'public, max-age=3600' });
+      return void res.end();
+    }
+
     if (req.method === 'GET' && path === '/sitemap.xml') {
       res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' });
       return void res.end(sitemapXml());

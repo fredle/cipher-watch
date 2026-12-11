@@ -186,6 +186,14 @@ test('privacy policy page', async () => {
   });
 });
 
+test('support URL redirects to the shared support page', async () => {
+  await withServer(async (base) => {
+    const res = await fetch(`${base}/support`, { redirect: 'manual' });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), 'https://highbough.org/support/cipher-watch');
+  });
+});
+
 test('analytics: instrumented routes count, and /internal/analytics reports them', async () => {
   const { Analytics } = await import('../src/analytics.ts');
   const { CIPHER_WATCH_METRICS } = await import('../src/metrics.ts');

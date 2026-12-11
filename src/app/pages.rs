@@ -493,3 +493,39 @@ fn pro_check(ui: &mut egui::Ui, value: &mut bool, text: &str, allowed: bool, p: 
     });
     (clicked, false)
 }
+
+#[cfg(test)]
+mod fit_tests {
+    use super::*;
+
+    /// At the 900 px minimum width the footer (left group, right group, the
+    /// feedback link) and the rate row must fit in every language, with the
+    /// longest strings. Fonts are Windows' own, as in the app.
+    #[test]
+    fn footer_and_rate_row_fit_at_900px_in_every_language() {
+        let ctx = egui::Context::default();
+        let mut worst = (0.0f32, 0.0f32);
+        for lang in Lang::ALL {
+            theme::install_fonts(&ctx, &[lang]);
+            let t = lang.strings();
+            let fb = lang.feedback_texts();
+            let w = crate::rate::for_locale(lang.code());
+            let (mut footer, mut rate) = (0.0f32, 0.0f32);
+            let mut out = ctx.run_ui(Default::default(), |ui| {
+                let p = ui.painter();
+                let width = |text: &str| p.layout_no_wrap(text.to_owned(), theme::small(), egui::Color32::WHITE).size().x;
+                // checkbox + label, disclosure, then right group (combo ~ name + 30 px arrow).
+                footer = 24.0 + width(t.auto_update) + 8.0 + 20.0 + width(t.more_options)
+                    + 30.0 + width(lang.name()) + 8.0 + width(&format!("v{}", env!("CARGO_PKG_VERSION"))) + 8.0
+                    + width(t.unlock_pro) + 8.0 + width(fb.link) + 32.0 /* margins */;
+                rate = 32.0 + width(w.question) + width(w.action) + width(w.dismiss) + 16.0;
+            });
+            out.textures_delta.clear();
+            println!("{:?}: footer {footer:.0} px, rate row {rate:.0} px", lang.code());
+            worst = (worst.0.max(footer), worst.1.max(rate));
+            assert!(footer <= 900.0, "{}: footer {footer} px does not fit 900", lang.code());
+            assert!(rate <= 900.0, "{}: rate row {rate} px does not fit 900", lang.code());
+        }
+        println!("worst: footer {:.0}, rate {:.0}", worst.0, worst.1);
+    }
+}
