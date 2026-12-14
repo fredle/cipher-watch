@@ -48,7 +48,7 @@ impl App {
             let selected = usize::from(self.kind == ListKind::Endpoints);
             // The Pro controls on the right need about 480 px; the switch
             // gives way first on a narrow window.
-            let w = (ui.available_width() - 480.0).clamp(200.0, 280.0);
+            let w = (ui.available_width() - 640.0).clamp(180.0, 280.0);
             if let Some(i) = theme::segmented(ui, egui::Id::new("list-kind"), &[t.lbl_apps, t.lbl_sites_servers], selected, w, p) {
                 self.set_kind(if i == 1 { ListKind::Endpoints } else { ListKind::Apps }, now);
             }
@@ -60,6 +60,11 @@ impl App {
                     } else {
                         self.page = Page::Pro;
                     }
+                }
+                ui.add_space(4.0);
+                // Free for everyone: the card is the product's own advertisement.
+                if theme::icon_text_button(ui, Icon::Globe, t.share_result, false, p).clicked() {
+                    self.open_share();
                 }
                 ui.add_space(4.0);
                 let history_ok = self.allows(Feature::History);

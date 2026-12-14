@@ -29,6 +29,7 @@ impl App {
         self.focus_row = None;
         self.detail = None;
         self.page = Page::Main;
+        self.share = None;
         self.options_open = false;
         self.confirm_clear = false;
         self.toast = None;
@@ -164,6 +165,18 @@ impl App {
                 self.watch = watching;
                 self.rebuild(0.0, false);
                 self.select_app("Microsoft Edge");
+            }
+            // Review only: the share card preview, with app names.
+            16 => {
+                self.fill(ctx, 15, 1);
+                self.watch = watching;
+                self.rebuild(0.0, false);
+                let card = {
+                    let records = self.store.records(self.scope());
+                    crate::share_card::Card::from_records(&records, 1_797_000_000_000)
+                };
+                self.share = Some(super::ShareState { card, include_names: true, capture: None });
+                self.page = Page::Share;
             }
             _ => {
                 self.licence = licence::State::Pro { expires: None };

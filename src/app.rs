@@ -42,7 +42,7 @@ const MIN_HEIGHT: f32 = 620.0;
 /// How many scenes screenshot mode captures (see `show_scene`).
 const SHOT_SCENES: usize = 4;
 /// With `--review`, screenshot mode also captures every designed state.
-const REVIEW_SCENES: usize = 16;
+const REVIEW_SCENES: usize = 17;
 /// The list is rebuilt at most this often while connections stream in.
 const REBUILD_SECS: f64 = 0.25;
 /// History is saved at most this often (Pro).
@@ -129,6 +129,17 @@ enum Watch {
 enum Page {
     Main,
     Pro,
+    /// The preview of the share card.
+    Share,
+}
+
+/// The share card preview: what is on it and what the user chose.
+struct ShareState {
+    card: crate::share_card::Card,
+    include_names: bool,
+    /// Set once "Save and copy" is pressed: the card's place in the window,
+    /// waiting for the screenshot it is cut from.
+    capture: Option<egui::Rect>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -205,6 +216,8 @@ pub struct App {
     detail: Option<Detail>,
     detail_at: f64,
     page: Page,
+    /// The share card being previewed (Page::Share).
+    share: Option<ShareState>,
     options_open: bool,
     confirm_clear: bool,
     toast: Option<Toast>,
@@ -311,6 +324,7 @@ impl App {
             detail: None,
             detail_at: 0.0,
             page: Page::Main,
+            share: None,
             options_open: false,
             confirm_clear: false,
             toast: None,
@@ -724,6 +738,63 @@ impl App {
         });
     }
 
+    /// "Share result": opens the preview of the share card (free for
+    /// everyone). Nothing opens when no app has been rated yet.
+    fn open_share(&mut self) {
+        let card = {
+            let records = self.store.records(self.scope());
+            crate::share_card::Card::from_records(&records, now_ms())
+        };
+        if card.has_result() {
+            self.share = Some(ShareState { card, include_names: false, capture: None });
+            self.page = Page::Share;
+        }
+    }
+
+    /// Once the screenshot asked for by "Save and copy" arrives: cut the
+    /// card out of it, save it as a PNG in Downloads and put it on the
+    /// clipboard.
+    fn finish_share(&mut self, ctx: &egui::Context) {
+        let Some(rect) = self.share.as_ref().and_then(|share| share.capture) else { return };
+        let image = ctx.input(|i| {
+            i.raw.events.iter().find_map(|event| match event {
+                egui::Event::Screenshot { image, .. } => Some(image.clone()),
+                _ => None,
+            })
+        });
+        let Some(image) = image else { return };
+        let Some(share) = self.share.take() else { return };
+        self.page = Page::Main;
+        let ppp = ctx.pixels_per_point();
+        let x = ((rect.min.x * ppp).round().max(0.0) as usize).min(image.width().saturating_sub(1));
+        let y = ((rect.min.y * ppp).round().max(0.0) as usize).min(image.height().saturating_sub(1));
+        let w = ((rect.width() * ppp).round() as usize).min(image.width() - x);
+        let h = ((rect.height() * ppp).round() as usize).min(image.height() - y);
+        let card = image.region_by_pixels([x, y], [w, h]);
+        let dir = crate::export::downloads_dir();
+        let path = dir.join(crate::share_card::file_name(&share.card.date));
+        let _ = std::fs::create_dir_all(&dir);
+        self.toast = Some(match crate::shots::write_png(&path, card.width(), card.height(), card.as_raw()) {
+            Ok(()) => {
+                ctx.copy_image(card);
+                Toast {
+                    text: fill(
+                        s().sc_saved_copied,
+                        &[
+                            ("file", &path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()),
+                            ("folder", &dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()),
+                        ],
+                    ),
+                    kind: ToastKind::Saved(path),
+                }
+            }
+            Err(e) => Toast {
+                kind: ToastKind::Problem,
+                text: fill(s().e_report_save, &[("dir", &dir.display().to_string()), ("e", &e.to_string())]),
+            },
+        });
+    }
+
     fn unlock(&mut self) {
         match licence::Licence::parse_and_verify(&self.licence_text, licence::now_unix()) {
             Ok(l) => match licence::save(&self.licence_text) {
@@ -925,6 +996,7 @@ impl eframe::App for App {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.hide_window(&ctx);
         }
+        self.finish_share(&ctx);
         self.keys(&ctx);
         let p = theme::palette(&ctx);
         egui::Panel::bottom("footer")
@@ -956,6 +1028,7 @@ impl eframe::App for App {
             .show(ui_root, |ui| match self.page {
                 Page::Main => self.main_ui(ui),
                 Page::Pro => self.pro_page(ui),
+                Page::Share => self.share_page(ui),
             });
     }
 

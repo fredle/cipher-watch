@@ -163,6 +163,53 @@ impl App {
         }
     }
 
+    /// The share card preview: the card as it will be saved, a tick for app
+    /// names and the one button that saves and copies it.
+    pub(super) fn share_page(&mut self, ui: &mut egui::Ui) {
+        let p = theme::palette(ui.ctx());
+        let t = s();
+        if theme::text_link(ui, t.back, p).clicked() {
+            self.share = None;
+            self.page = Page::Main;
+            return;
+        }
+        ui.add_space(8.0);
+        let Some(share) = self.share.as_mut() else {
+            self.page = Page::Main;
+            return;
+        };
+        // The card takes the largest 1200:630 area left above the controls,
+        // on whole pixels so the cut-out is exact.
+        let avail = ui.available_rect_before_wrap();
+        let room = vec2(avail.width(), (avail.height() - 110.0).max(120.0));
+        let mut size = room;
+        if size.x / size.y > crate::share_card::ASPECT {
+            size.x = size.y * crate::share_card::ASPECT;
+        } else {
+            size.y = size.x / crate::share_card::ASPECT;
+        }
+        let ppp = ui.ctx().pixels_per_point();
+        let snap = |v: f32| (v * ppp).round() / ppp;
+        let size = vec2(snap(size.x), snap(size.y));
+        let card_rect = egui::Rect::from_min_size(egui::pos2(snap(avail.center().x - size.x / 2.0), snap(avail.top())), size);
+        share.card.paint(&ui.painter_at(card_rect), card_rect, share.include_names, p);
+        ui.advance_cursor_after_rect(card_rect);
+        ui.add_space(12.0);
+        let waiting = share.capture.is_some();
+        ui.horizontal(|ui| {
+            theme::checkbox(ui, &mut share.include_names, t.sc_include);
+            ui.add_space(12.0);
+            let note = if share.include_names { t.sc_note_on } else { t.sc_note_off };
+            ui.label(RichText::new(note).font(theme::small()).color(p.muted));
+        });
+        ui.add_space(8.0);
+        if ui.add_enabled(!waiting, theme::primary_button(p, t.sc_save, !waiting, 200.0)).clicked() {
+            share.capture = Some(card_rect);
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
+            ui.ctx().request_repaint();
+        }
+    }
+
     /// The Pro page: the calmest screen. What Pro adds, the licence's state
     /// and a place to paste a key; nothing urgent, no countdowns.
     pub(super) fn pro_page(&mut self, ui: &mut egui::Ui) {
@@ -433,7 +480,8 @@ impl App {
         }
         if escape {
             let now = ctx.input(|i| i.time);
-            if self.page == Page::Pro {
+            if self.page == Page::Pro || self.page == Page::Share {
+                self.share = None;
                 self.page = Page::Main;
             } else if self.options_open {
                 self.options_open = false;

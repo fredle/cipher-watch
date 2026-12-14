@@ -139,7 +139,7 @@ fn png_bytes(width: usize, height: usize, rgba: &[u8]) -> Vec<u8> {
     out
 }
 
-fn write_png(path: &Path, width: usize, height: usize, rgba: &[u8]) -> std::io::Result<()> {
+pub(crate) fn write_png(path: &Path, width: usize, height: usize, rgba: &[u8]) -> std::io::Result<()> {
     std::fs::write(path, png_bytes(width, height, rgba))
 }
 

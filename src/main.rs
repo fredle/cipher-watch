@@ -16,6 +16,7 @@ mod i18n;
 mod licence;
 mod rate;
 mod settings;
+mod share_card;
 mod shots;
 mod theme;
 mod update;

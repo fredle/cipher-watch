@@ -586,6 +586,18 @@ pub struct Strings {
     pub alert_title: &'static str,
     /// `{file}` `{folder}`
     pub saved_text: &'static str,
+    pub share_result: &'static str,
+    pub sc_title: &'static str,
+    pub sc_sub: &'static str,
+    pub sc_include: &'static str,
+    pub sc_note_off: &'static str,
+    pub sc_note_on: &'static str,
+    pub sc_save: &'static str,
+    /// `{file}` `{folder}`
+    pub sc_saved_copied: &'static str,
+    pub sc_checked: &'static str,
+    /// `{n}`
+    pub sc_more: &'static str,
     pub note_session: &'static str,
     pub note_all: &'static str,
     /// `{e}`
@@ -690,7 +702,7 @@ mod tests {
         }
         list![
             v_quantum_safe, v_fine_today, v_exposed, v_unknown, v_already_open, leg_quantum_safe, leg_fine_today,
-            leg_exposed, leg_not_rated, leg_already_open, leg_open_tip, spoken_bar, spoken_bar_open, lbl_apps,
+            leg_exposed, share_result, sc_title, sc_sub, sc_include, sc_note_off, sc_note_on, sc_save, sc_saved_copied, sc_checked, sc_more, leg_not_rated, leg_already_open, leg_open_tip, spoken_bar, spoken_bar_open, lbl_apps,
             lbl_sites, lbl_sites_servers, lbl_connections, label_value, n_of, last_seen, since_date, and_two,
             and_more, ago_now, ago_min, ago_hour, ago_yesterday, ago_days, unknown_apps, windows_services, hl_none,
             hl_unrated, hl_safe_all, hl_safe_one, hl_safe_part, hl_some, hl_every, hl_every_one, hl_weak, hl_weak_one,
@@ -753,7 +765,8 @@ mod tests {
             "what_you_can_do_inline" => &["{text}"],
             "server_key" => &["{label}", "{note}"],
             "alert_text" => &["{app}", "{site}"],
-            "saved_text" => &["{file}", "{folder}"],
+            "saved_text" | "sc_saved_copied" => &["{file}", "{folder}"],
+            "sc_more" => &["{n}"],
             "key_save_failed" | "e_start_failed" | "e_relaunch" => &["{e}"],
             "e_report_save" => &["{dir}", "{e}"],
             "rpt_title" | "rd_title" => &["{date}"],
