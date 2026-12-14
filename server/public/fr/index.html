@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr" data-hb="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cipher Watch : quelles applis peuvent être enregistrées maintenant et lues plus tard ? (Windows et Mac)</title>
+<meta name="description" content="Le trafic chiffré enregistré aujourd'hui pourrait être lu à l'arrivée des ordinateurs quantiques. Cipher Watch montre quelles applis de votre PC ou Mac sont sûres face au quantique et lesquelles ne le sont pas. Gratuit.">
+<link rel="canonical" href="https://cipherwatch.highbough.org/fr/">
+<link rel="icon" href="/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cipher Watch">
+<meta property="og:title" content="Cipher Watch : quelles applis peuvent être enregistrées maintenant et lues plus tard ? (Windows et Mac)">
+<meta property="og:description" content="Le trafic chiffré enregistré aujourd'hui pourrait être lu à l'arrivée des ordinateurs quantiques. Cipher Watch montre quelles applis de votre PC ou Mac sont sûres face au quantique et lesquelles ne le sont pas. Gratuit.">
+<meta property="og:url" content="https://cipherwatch.highbough.org/fr/">
+<meta property="og:image" content="https://cipherwatch.highbough.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cipher Watch : enregistré aujourd'hui, lu plus tard. Quelles applis le permettent ?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cipher Watch : quelles applis peuvent être enregistrées maintenant et lues plus tard ? (Windows et Mac)">
+<meta name="twitter:description" content="Le trafic chiffré enregistré aujourd'hui pourrait être lu à l'arrivée des ordinateurs quantiques. Cipher Watch montre quelles applis de votre PC ou Mac sont sûres face au quantique et lesquelles ne le sont pas. Gratuit.">
+<meta name="twitter:image" content="https://cipherwatch.highbough.org/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cipher Watch","applicationCategory":"SecurityApplication","operatingSystem":"Windows 10, Windows 11, macOS 14","description":"Le trafic chiffré enregistré aujourd'hui pourrait être lu à l'arrivée des ordinateurs quantiques. Cipher Watch montre quelles applis de votre PC ou Mac sont sûres face au quantique et lesquelles ne le sont pas. Gratuit.","url":"https://cipherwatch.highbough.org/","image":"https://cipherwatch.highbough.org/og.png","publisher":{"@type":"Organization","name":"FBL Consulting Ltd"},"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}
+</script>
+<style>
+:root{--accent:#4a3ba6;--accent-soft:#ece9fb;--text:#1d1b2e;--muted:#5d5a72;--bg:#f6f5fb;--card:#fff;--line:#e3e0f0;
+--safe:#1e7a4c;--safe-bg:#e3f4ea;--fine:#b54c00;--fine-bg:#fdede2;--exposed:#b3322c;--exposed-bg:#fbe7e5}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--text);text-decoration:none}
+.brand img{border-radius:8px}
+nav a{margin-left:22px;color:var(--muted);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--text)}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:0 0 16px;letter-spacing:-.01em}
+h2{font-size:28px;margin:0 0 14px}
+h3{margin:0;font-size:20px}
+.lead{font-size:19px;color:var(--muted);margin:0 0 26px}
+.safe{color:var(--safe)}.fine{color:var(--fine)}.exposed{color:var(--exposed)}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;padding-top:32px;padding-bottom:64px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.button{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px}
+.button:hover{background:#3c2f8c}
+.button.secondary{background:var(--card);color:var(--accent);border:1px solid var(--line)}
+.button.secondary:hover{background:var(--accent-soft)}
+.button.disabled{background:var(--line);color:var(--muted)}
+.small{font-size:14px;color:var(--muted);margin:8px 0 0}
+.shot{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(40,30,110,.10);background:#fff}
+.band{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:56px 0}
+.measure{max-width:760px;color:var(--muted);margin:0 0 28px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--bg)}
+.card p{margin:10px 0 0;color:var(--muted);font-size:16px}
+.pill{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px}
+.pill.safe{background:var(--safe-bg)}.pill.fine{background:var(--fine-bg)}.pill.exposed{background:var(--exposed-bg)}
+.split{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center;padding-top:64px;padding-bottom:64px}
+.ticks{list-style:none;padding:0;margin:0}
+.ticks li{padding-left:28px;position:relative;margin:0 0 10px}
+.ticks li:before{content:"";position:absolute;left:4px;top:.55em;width:10px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.pricing{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:860px}
+.plan{border:1px solid var(--line);border-radius:14px;padding:26px;background:var(--bg);display:flex;flex-direction:column;gap:14px}
+.plan.featured{border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accent-soft)}
+.plan .ticks{flex:1}
+.price{font-size:32px;font-weight:700;margin:0}.price span{font-size:16px;font-weight:400;color:var(--muted)}
+.plan .button{text-align:center}
+.enterprise{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:start;padding-top:64px;padding-bottom:64px}
+.eyebrow{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+.cards.two{grid-template-columns:1fr 1fr}
+.card h3{font-size:17px}
+.sub{margin:32px 0 10px;font-size:18px}
+.roadmap{margin:0;padding-left:22px;color:var(--muted)}
+.roadmap li{margin:0 0 8px}.roadmap b{color:var(--text)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:999px;margin-left:4px}
+.interest{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;position:sticky;top:20px}
+.interest label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.interest input,.interest select,.interest textarea{font:inherit;font-weight:400;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.interest input:focus,.interest select:focus,.interest textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.interest button{border:0;cursor:pointer;font:inherit;font-weight:600}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{margin:0;padding:10px 12px;border-radius:8px;font-size:15px}
+.note.ok{background:var(--safe-bg);color:var(--safe)}.note.bad{background:var(--exposed-bg);color:var(--exposed)}
+.foot{padding-top:28px;padding-bottom:40px;color:var(--muted);font-size:14px}
+.foot p{margin:4px 0}
+.brand,nav a{white-space:nowrap}
+@media (max-width:860px){.hero,.split,.pricing,.enterprise{grid-template-columns:1fr}.cards,.cards.two{grid-template-columns:1fr}nav a{margin-left:14px}.interest{position:static}}
+@media (max-width:520px){nav a:first-child,nav a:nth-child(2){display:none}}
+
+.trust{padding:22px 0}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.facts p{margin:0;font-size:15px;color:var(--muted)}.facts b{color:var(--text)}
+.why{padding-top:56px;padding-bottom:40px}.timeline{margin:0 0 8px;padding-left:20px;max-width:820px;color:var(--muted)}.timeline li{margin:0 0 10px}.timeline b{color:var(--text)}
+.strong{color:var(--text);font-weight:600;margin-top:8px}.why .cards{margin-top:24px}
+.split.flat{padding-top:0;padding-bottom:0}
+.pro{padding-top:56px;padding-bottom:56px}.pro .pricing{max-width:860px;margin-top:20px}
+.faq{max-width:820px}details{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 18px;margin:0 0 10px}summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin:10px 0 2px}
+.getintro{padding-top:24px}.getgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding-bottom:48px;align-items:start}.getgrid .plan p{margin:0}
+@media (max-width:860px){.facts,.getgrid{grid-template-columns:1fr}}
+</style>
+<!--i18n:head-->
+<link rel="alternate" hreflang="en" href="https://cipherwatch.highbough.org/">
+<link rel="alternate" hreflang="de" href="https://cipherwatch.highbough.org/de/">
+<link rel="alternate" hreflang="fr" href="https://cipherwatch.highbough.org/fr/" data-hb-self>
+<link rel="alternate" hreflang="es" href="https://cipherwatch.highbough.org/es/">
+<link rel="alternate" hreflang="it" href="https://cipherwatch.highbough.org/it/">
+<link rel="alternate" hreflang="pt" href="https://cipherwatch.highbough.org/pt/">
+<link rel="alternate" hreflang="nl" href="https://cipherwatch.highbough.org/nl/">
+<link rel="alternate" hreflang="pl" href="https://cipherwatch.highbough.org/pl/">
+<link rel="alternate" hreflang="tr" href="https://cipherwatch.highbough.org/tr/">
+<link rel="alternate" hreflang="ru" href="https://cipherwatch.highbough.org/ru/">
+<link rel="alternate" hreflang="ja" href="https://cipherwatch.highbough.org/ja/">
+<link rel="alternate" hreflang="ko" href="https://cipherwatch.highbough.org/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="https://cipherwatch.highbough.org/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://cipherwatch.highbough.org/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://cipherwatch.highbough.org/">
+<meta property="og:locale" content="fr_FR">
+<style>.hb-lang{position:relative;font:14px/1.3 system-ui,sans-serif;margin-left:8px;flex:none}.hb-lang summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line,#dde2d4);border-radius:8px;color:var(--muted,#475a50);background:transparent;white-space:nowrap}.hb-lang summary::-webkit-details-marker{display:none}.hb-lang summary:hover{color:var(--ink,#10201a)}.hb-lang ul{position:absolute;right:0;top:calc(100% + 6px);z-index:60;margin:0;padding:6px;list-style:none;min-width:10.5em;max-height:70vh;overflow:auto;background:var(--surface,#fff);color:var(--ink,#10201a);border:1px solid var(--line,#dde2d4);border-radius:10px;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}.hb-lang li a{display:block;padding:7px 10px;border-radius:6px;color:inherit;text-decoration:none}.hb-lang li a:hover,.hb-lang li a[aria-current]{background:var(--surface-2,#eef1e8)}.hb-lang li a[aria-current]{font-weight:600}.hb-lang-bar{display:flex;justify-content:flex-end;max-width:860px;margin:0 auto;padding:10px 20px 0}.hb-note{padding:12px 16px;border:1px solid var(--line,#dde2d4);border-radius:10px;margin:2em 0}html:lang(ja){--sans:"Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Meiryo",system-ui,sans-serif}html:lang(ko){--sans:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}html:lang(zh-Hans){--sans:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif}html:lang(zh-Hant){--sans:"Microsoft JhengHei UI","PingFang TC","Noto Sans TC",system-ui,sans-serif}html:lang(ja) :is(body,h1,h2,h3,h4,button,input,select,textarea){font-family:"Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Meiryo",system-ui,sans-serif}html:lang(ko) :is(body,h1,h2,h3,h4,button,input,select,textarea){font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}html:lang(zh-Hans) :is(body,h1,h2,h3,h4,button,input,select,textarea){font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif}html:lang(zh-Hant) :is(body,h1,h2,h3,h4,button,input,select,textarea){font-family:"Microsoft JhengHei UI","PingFang TC","Noto Sans TC",system-ui,sans-serif}html:lang(ja) body,html:lang(zh-Hans) body,html:lang(zh-Hant) body{line-break:strict;word-break:normal}html:lang(de) body{hyphens:auto}</style>
+<script></script>
+<!--/i18n:head-->
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/fr/"><img src="/icon.png" alt="" width="36" height="36">Cipher Watch</a>
+  <nav><a href="/fr/#why">Pourquoi maintenant</a><a href="/fr/#pro">Pro</a><a href="/fr/#faq">FAQ</a><a href="/fr/#enterprise">Organisations</a><a href="/fr/privacy">Confidentialité</a></nav>
+<!--i18n:switch--><details class="hb-lang"><summary aria-label="Langue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></svg><span lang="fr">Français</span></summary><ul><li><a href="/" hreflang="en" lang="en-GB" data-hb-lang="en">English</a></li><li><a href="/de/" hreflang="de" lang="de" data-hb-lang="de">Deutsch</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-hb-lang="fr" aria-current="true">Français</a></li><li><a href="/es/" hreflang="es" lang="es" data-hb-lang="es">Español</a></li><li><a href="/it/" hreflang="it" lang="it" data-hb-lang="it">Italiano</a></li><li><a href="/pt/" hreflang="pt" lang="pt" data-hb-lang="pt">Português</a></li><li><a href="/nl/" hreflang="nl" lang="nl" data-hb-lang="nl">Nederlands</a></li><li><a href="/pl/" hreflang="pl" lang="pl" data-hb-lang="pl">Polski</a></li><li><a href="/tr/" hreflang="tr" lang="tr" data-hb-lang="tr">Türkçe</a></li><li><a href="/ru/" hreflang="ru" lang="ru" data-hb-lang="ru">Русский</a></li><li><a href="/ja/" hreflang="ja" lang="ja" data-hb-lang="ja">日本語</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-hb-lang="ko">한국어</a></li><li><a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans" data-hb-lang="zh-hans">简体中文</a></li><li><a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant" data-hb-lang="zh-hant">繁體中文</a></li></ul></details><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-hb-lang]");if(!a)return;var l=a.getAttribute("data-hb-lang"),d=/(^|\.)highbough\.org$/.test(location.hostname)?";domain=.highbough.org":"";document.cookie="hb_lang="+encodeURIComponent(l)+d+";path=/;max-age=31536000;SameSite=Lax";try{localStorage.setItem("hb_lang",l)}catch(x){}});</script><!--/i18n:switch--></header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Votre trafic chiffré peut être enregistré aujourd'hui et lu plus tard. Voyez quelles applis le permettent.</h1>
+    <p class="lead">Les ordinateurs quantiques devraient casser l'échange de clés que la plupart des applis utilisent encore. <a href="https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/">Google</a> et <a href="https://blog.cloudflare.com/post-quantum-roadmap">Cloudflare</a> prévoient de l'abandonner d'ici 2029 ; l'échéance du gouvernement américain pour ses propres systèmes est <a href="https://blog.cloudflare.com/post-quantum-eo-2026">2030</a>. Cipher Watch montre, application par application, ce qui sur votre PC est déjà <b class="safe">sûr face au quantique</b> et ce qui peut encore être <b class="fine">collecté</b>.</p>
+    <div class="actions">
+      <a class="button" href="/fr/get">Vérifier mon PC gratuitement</a>
+      <a class="button secondary" href="/fr/get#mac">Télécharger pour Mac</a>
+      <a class="button secondary" href="https://apps.microsoft.com/detail/XPFBZ2C60JCQ85?cid=site">Obtenir sur le Microsoft Store</a>
+    </div>
+    <p class="small">Gratuit. Aucun compte. Ne déchiffre rien, ne téléverse rien.</p>
+    <p class="small">Version {{version}} · Windows 10 et 11, 64 bits · installateur signé</p>
+  </div>
+  <img class="shot" src="/overview.webp" width="1100" height="738" alt="Cipher Watch indiquant que 3 applications sur 21 ont établi des connexions exposées, avec une barre en trois parties et une liste d'applications avec leurs verdicts">
+</section>
+
+<section class="band trust" aria-label="À propos de l'application">
+  <div class="wrap facts">
+    <p><b>Signé</b> par FBL Consulting Ltd, société anglaise enregistrée. L'application Mac est notarisée par Apple.</p>
+    <p><b>Aucune télémétrie, aucun compte.</b> Les résultats restent sur votre ordinateur. <a href="/fr/privacy">Lire la politique de confidentialité</a>.</p>
+    <p><b>Aucun pilote, aucun service Windows.</b> Il lit uniquement les handshakes : rien n'est déchiffré ni bloqué.</p>
+  </div>
+</section>
+
+<section class="wrap why" id="why">
+  <h2>Quelqu'un en a peut-être déjà une copie.</h2>
+  <p class="measure">Le trafic chiffré peut être copié sur le réseau par quiconque il transite, et conservé aussi longtemps qu'on le souhaite. Les organismes de normalisation parlent de « collecter maintenant, déchiffrer plus tard », et c'est la raison d'être des échéances ci-dessous. Enregistrer ne coûte presque rien. Il ne manque qu'un ordinateur quantique assez grand pour l'ouvrir.</p>
+  <h3 class="sub">Les dates sont réelles, et elles se sont rapprochées.</h3>
+  <ul class="timeline">
+    <li><b>Mars 2026.</b> Google a fixé 2029 comme sa propre échéance pour passer à la cryptographie post-quantique (<a href="https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/">« Quantum frontiers may be closer than they appear »</a>). Des chercheurs de Google ont aussi publié une estimation selon laquelle casser un chiffrement à courbes elliptiques de 256 bits demanderait moins de 500 000 qubits physiques, soit environ vingt fois moins qu'avant (<a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/">Google Research</a>). Aucune machine de ce type n'existe.</li>
+    <li><b>Avril 2026.</b> Cloudflare a fixé le même objectif : être « fully post-quantum (PQ) secure » d'ici 2029. L'entreprise a ajouté que le directeur technique d'IBM Quantum Safe « can't rule out quantum 'moonshot attacks' on high value targets » (<a href="https://blog.cloudflare.com/post-quantum-roadmap">Cloudflare</a>).</li>
+    <li><b>Juin 2026.</b> Le décret présidentiel américain 14412 a donné aux systèmes fédéraux de grande valeur jusqu'au 31 décembre 2030 pour passer à un établissement de clés post-quantique (<a href="https://blog.cloudflare.com/post-quantum-eo-2026">résumé</a>). Il s'impose aux agences fédérales, pas aux particuliers.</li>
+    <li><b>Octobre 2026.</b> Le NIST a publié la version finale de son rapport sur l'abandon de la cryptographie vulnérable au quantique (<a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a>).</li>
+    <li><b>Avis d'experts.</b> L'enquête du Global Risk Institute auprès d'experts estime qu'un ordinateur quantique capable de casser le chiffrement d'ici dix ans est « quite possible (28-49%) » (<a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">GRI</a>).</li>
+  </ul>
+  <h3 class="sub">La solution existe. La plupart des logiciels ne l'ont pas activée.</h3>
+  <p class="measure">Plus de 65 % du trafic humain vers Cloudflare utilise déjà le nouvel échange de clés sûr face au quantique (<a href="https://blog.cloudflare.com/post-quantum-roadmap">Cloudflare, avril 2026</a>). Windows le prend en charge depuis la mi-2026, mais pas par défaut : la FAQ de Microsoft elle-même dit « you must enable it » (<a href="https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/windows-tls-1-3-and-post-quantum-crypto-faq/4556389">Microsoft</a>). Sur un PC typique, votre navigateur peut donc sembler en règle alors que d'autres applis attendent encore.</p>
+  <p class="measure strong">Personne n'a encore cassé ce chiffrement. L'enjeu est que ce que vous envoyez cette année doit rester privé plus longtemps que cela. Cipher Watch vous montre ce qui ne le sera pas.</p>
+  <div class="cards">
+    <div class="card"><span class="pill safe">Sûr quantique</span><p>Un échange de clés hybride. Le trafic enregistré devrait rester privé même si RSA et les courbes elliptiques sont cassés.</p></div>
+    <div class="card"><span class="pill fine">Lisible plus tard</span><p>Quiconque l'enregistre maintenant pourrait le lire à l'arrivée des ordinateurs quantiques. À l'abri uniquement des ordinateurs d'aujourd'hui.</p></div>
+    <div class="card"><span class="pill exposed">Exposée</span><p>Utilise un chiffrement déjà faible, ou qui livre tout ce qui a été enregistré dès que RSA tombe.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split flat">
+    <img class="shot" src="/detail.webp" width="1100" height="738" alt="Une application ouverte dans Cipher Watch, avec chaque connexion, la raison de son verdict et ce que vous pouvez faire">
+    <div>
+      <h2>Des raisons claires, pas de jargon</h2>
+      <ul class="ticks">
+        <li>Une réponse en titre et une barre en trois parties avant toute liste.</li>
+        <li>Ouvrez une application pour voir chaque connexion, pourquoi elle a reçu son verdict et ce que vous pouvez faire.</li>
+        <li>Les vrais noms et icônes des applications, et des noms de sites plutôt que des adresses quand ils sont connus.</li>
+        <li>Lit uniquement les handshakes : ne déchiffre rien, ne bloque rien, ne téléverse rien.</li>
+        <li>Windows : démarre sans droits d'administrateur ; Windows ne les demande que lorsque vous cliquez sur Démarrer la surveillance.</li>
+        <li>Ses propres appels réseau sont une vérification quotidienne des mises à jour et une sonde de certificat facultative que vous pouvez désactiver.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap pro" id="pro">
+  <h2>Pro : sachez dès que quelque chose change</h2>
+  <p class="measure">La version gratuite vous montre une minute de votre PC. Les applications changent à chaque mise à jour : Pro continue donc la surveillance, garde en mémoire ce qu'il a vu et vous prévient quand une nouvelle application envoie du trafic qui pourrait être lu plus tard.</p>
+  <div class="pricing">
+    <div class="plan">
+      <h3>Gratuit</h3>
+      <p class="price">£0</p>
+      <ul class="ticks"><li>Vue en direct des connexions de votre PC, par application et par site</li><li>Les trois verdicts avec des raisons en langage clair</li><li>Filtre limité aux connexions exposées</li><li>Données d'exemple pour explorer d'abord</li></ul>
+      <a class="button secondary" href="/fr/get">Télécharger gratuitement</a>
+    </div>
+    <div class="plan featured">
+      <h3>Pro</h3>
+      <p class="price">£9.99 <span>paiement unique</span></p>
+      <ul class="ticks"><li><b>Historique entre les sessions :</b> voyez ce qui a changé depuis la semaine dernière</li><li><b>Alertes</b> quand une application établit une connexion exposée</li><li><b>Rapports en CSV ou HTML :</b> à remettre à quiconque vous demande un inventaire cryptographique</li><li><b>Détails des certificats</b> pour chaque site</li><li><b>S'exécute dans la zone de notification</b> et peut démarrer avec Windows</li></ul>
+      <a class="button" href="/buy">Acheter Pro · £9.99</a>
+      <p class="small">Paiement sécurisé par Stripe. Votre clé s'affiche juste après le paiement et fonctionne hors ligne, sur tout PC que vous utilisez. Payez une fois ; aucun abonnement.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faq">
+    <h2>Questions</h2>
+    <details><summary>Quelqu'un a-t-il vraiment cassé le chiffrement ?</summary><p>Non. Personne n'a cassé publiquement RSA, les courbes elliptiques ou AES. Ce qui a changé en 2026, c'est l'estimation de ce qu'il faudrait, et les échéances que les plus grandes entreprises se sont fixées en réponse. Le risque concerne le trafic enregistré maintenant et ouvert plus tard.</p></details>
+<details><summary>Qui se donnerait la peine d'enregistrer mon trafic ?</summary><p>Quiconque se trouve sur le trajet : un opérateur réseau, un routeur compromis, un État. La collecte en masse coûte peu et n'a pas besoin de cible. OpenSSH 10.1 avertit désormais quand une connexion n'utilise pas d'échange de clés post-quantique, « due to the risk of store now, decrypt later attacks » (<a href="https://www.openssh.org/txt/release-10.1">notes de version, octobre 2025</a>).</p></details>
+<details><summary>Mon navigateur n'est-il pas déjà sûr ?</summary><p>En grande partie. Les versions récentes de tous les grands navigateurs utilisent un échange de clés sûr face au quantique quand le site le prend en charge (<a href="https://blog.cloudflare.com/pq-2025/">Cloudflare, 2025</a>). Vos autres applis (messagerie, synchronisation, discussion, programmes de mise à jour, clients VPN, tout ce qui utilise le réseau propre à Windows) ne le font souvent pas, et on ne peut pas le savoir sans examiner le handshake. C'est ce que fait Cipher Watch.</p></details>
+<details><summary>L'IA aggrave-t-elle la situation ?</summary><p>Des systèmes d'IA ont trouvé douze failles dans OpenSSL en une seule version en janvier 2026, dont certaines présentes depuis 1998 (<a href="https://www.schneier.com/blog/archives/2026/02/ai-found-twelve-new-vulnerabilities-in-openssl.html">Schneier</a>), et en juillet 2026 Anthropic a indiqué que son modèle Mythos avait trouvé de nouvelles attaques mathématiques contre deux conceptions de chiffrement (<a href="https://www.anthropic.com/news/discovering-cryptographic-weaknesses">Anthropic</a>). Aucun de ces résultats ne casse le chiffrement utilisé aujourd'hui, mais les anciens réglages faibles ont chaque année moins de marge. Cipher Watch les marque en rouge.</p></details>
+<details><summary>Cipher Watch me protège-t-il ?</summary><p>Non, et méfiez-vous de tout ce qui prétend le faire. Il montre quelles applications et quels services sont en retard, vous dit ce que vous pouvez faire pour chacun et, avec Pro, vous alerte quand une nouvelle apparaît. Il ne déchiffre rien, ne bloque rien et ne téléverse rien. Un verdict « sûr quantique » ne dit rien non plus des fuites de métadonnées ni des logiciels malveillants.</p></details>
+<details><summary>Que faire d'une application qui n'est pas sûre face au quantique ?</summary><p>La mettre à jour ; sous Windows, activer l'échange de clés sûr face au quantique (un seul réglage, désactivé par défaut : <a href="https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/windows-tls-1-3-and-post-quantum-crypto-faq/4556389">Microsoft explique comment</a>) ; pour un service payant, demander quand il le prendra en charge. Pour une entreprise, le rapport exporté est un premier inventaire pour l'inventaire cryptographique que les recommandations britanniques, européennes et américaines demandent aux organisations de constituer.</p></details>
+  </div>
+</section>
+
+<section class="wrap enterprise" id="enterprise">
+  <div>
+    <p class="eyebrow">Accès anticipé</p>
+    <h2>Cipher Watch pour les organisations</h2>
+    <p class="measure">L'application de bureau répond à la question pour un seul PC. L'édition pour organisations y répond pour tout un parc : où votre organisation utilise-t-elle encore RSA et l'échange de clés classique, et que faut-il corriger en premier ? Elle s'adresse aux équipes informatiques et de sécurité qui planifient une migration post-quantique ou préparent un audit, et elle est conçue pour être en service en un après-midi et lisible par des personnes qui ne sont pas cryptographes.</p>
+    <div class="cards two">
+      <div class="card"><h3>Un seul inventaire</h3><p>Des collecteurs sur les portables, les serveurs et le réseau envoient les métadonnées des handshakes à un serveur que vous hébergez. Il les réunit en vues par application, appareil, serveur et équipe, chacune avec les trois mêmes verdicts que l'application de bureau.</p></div>
+      <div class="card"><h3>Quoi corriger en premier</h3><p>Les connexions exposées sont classées selon le nombre d'appareils et le volume de trafic concernés, et vos propres services sont séparés de ceux de tiers, car seuls les vôtres peuvent être corrigés directement.</p></div>
+      <div class="card"><h3>Preuve de progression</h3><p>Une courbe de chaque verdict dans le temps montre une migration en marche, et des rapports d'inventaire en CSV et HTML comparent deux dates pour un auditeur.</p></div>
+      <div class="card"><h3>Vos données restent les vôtres</h3><p>Auto-hébergé. Métadonnées uniquement : rien n'est déchiffré, aucun contenu n'est stocké, et les résultats se rattachent à des appareils, pas à des personnes. Les collecteurs ne font que des connexions sortantes, vers votre serveur.</p></div>
+    </div>
+    <h3 class="sub">Feuille de route</h3>
+    <ol class="roadmap">
+      <li><b>Parc Windows</b> : un agent de poste déployé avec Intune, une stratégie de groupe ou n'importe quel outil RMM, le serveur central et la console, et l'export CSV. <span class="tag">En développement</span></li>
+      <li><b>Vue réseau</b> : une sonde réseau Linux sur un port miroir ou un tap, qui voit aussi les appareils non gérés, avec tendances et alertes.</li>
+      <li><b>Serveurs et cloud</b> : des agents de charge de travail Linux, la duplication de trafic AWS et Google Cloud, et un scanner en lecture seule pour les réglages des répartiteurs de charge et des passerelles.</li>
+      <li><b>Adapté à l'entreprise</b> : authentification unique, rôles, journal d'audit, rapports PDF, agents Kubernetes et macOS.</li>
+    </ol>
+    <p class="small">Tarification par appareil et par an, avec une offre gratuite pour les petits parcs. Non vendu via le Microsoft Store.</p>
+  </div>
+  <form class="interest" method="post" action="/interest">
+    
+    <h3>Rejoindre l'accès anticipé</h3>
+    <p class="small">Parlez-nous de votre organisation et nous vous contacterons à mesure que chaque phase sera prête.</p>
+    <label>E-mail professionnel<input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+    <label>Organisation<input type="text" name="organisation" maxlength="200" autocomplete="organization"></label>
+    <label>Combien d'appareils environ ?<select name="devices"><option value="">Choisir</option><option>Moins de 50</option><option>De 50 à 500</option><option>De 500 à 5 000</option><option>Plus de 5 000</option></select></label>
+    <label>Autre chose ?<textarea name="note" rows="3" maxlength="2000" placeholder="Par exemple : une date d'audit, des fournisseurs cloud, ou la phase dont vous avez besoin en premier"></textarea></label>
+    <label class="trap" aria-hidden="true">Site web<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="button" type="submit">Manifester mon intérêt</button>
+    <p class="small">Nous utilisons ces informations uniquement pour vous contacter au sujet de Cipher Watch pour les organisations, et les supprimons sur demande.</p>
+  </form>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>Cipher Watch est édité par Highbough (FBL Consulting Ltd, société n° 12924799, Angleterre).</p>
+  <p><a href="/fr/privacy">Politique de confidentialité</a> · <!--email_off--><a href="mailto:support@highbough.org">Assistance : support@highbough.org</a><!--/email_off--></p>
+</footer>
+</body>
+</html>

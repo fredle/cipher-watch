@@ -70,6 +70,7 @@ export function privacyPage(): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cipher Watch privacy policy</title>
+<link rel="canonical" href="https://cipherwatch.highbough.org/privacy">
 <link rel="icon" href="/icon.png">
 <style>
 body{font:16px/1.6 system-ui,Segoe UI,sans-serif;margin:0;color:#1d2330;background:#fff}

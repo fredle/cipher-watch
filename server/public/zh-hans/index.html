@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-Hans" data-hb="zh-hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cipher Watch：您的哪些应用可能现在被记录、日后被读取？（Windows 和 Mac）</title>
+<meta name="description" content="今天被记录的加密流量，在量子计算机出现后就可能被读取。Cipher Watch 显示您电脑上哪些应用是抗量子安全的，哪些不是。免费。">
+<link rel="canonical" href="https://cipherwatch.highbough.org/zh-hans/">
+<link rel="icon" href="/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cipher Watch">
+<meta property="og:title" content="Cipher Watch：您的哪些应用可能现在被记录、日后被读取？（Windows 和 Mac）">
+<meta property="og:description" content="今天被记录的加密流量，在量子计算机出现后就可能被读取。Cipher Watch 显示您电脑上哪些应用是抗量子安全的，哪些不是。免费。">
+<meta property="og:url" content="https://cipherwatch.highbough.org/zh-hans/">
+<meta property="og:image" content="https://cipherwatch.highbough.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cipher Watch：今天记录，日后读取。您的哪些应用允许这种情况？">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cipher Watch：您的哪些应用可能现在被记录、日后被读取？（Windows 和 Mac）">
+<meta name="twitter:description" content="今天被记录的加密流量，在量子计算机出现后就可能被读取。Cipher Watch 显示您电脑上哪些应用是抗量子安全的，哪些不是。免费。">
+<meta name="twitter:image" content="https://cipherwatch.highbough.org/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Cipher Watch","applicationCategory":"SecurityApplication","operatingSystem":"Windows 10, Windows 11, macOS 14","description":"今天被记录的加密流量，在量子计算机出现后就可能被读取。Cipher Watch 显示您电脑上哪些应用是抗量子安全的，哪些不是。免费。","url":"https://cipherwatch.highbough.org/","image":"https://cipherwatch.highbough.org/og.png","publisher":{"@type":"Organization","name":"FBL Consulting Ltd"},"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}
+</script>
+<style>
+:root{--accent:#4a3ba6;--accent-soft:#ece9fb;--text:#1d1b2e;--muted:#5d5a72;--bg:#f6f5fb;--card:#fff;--line:#e3e0f0;
+--safe:#1e7a4c;--safe-bg:#e3f4ea;--fine:#b54c00;--fine-bg:#fdede2;--exposed:#b3322c;--exposed-bg:#fbe7e5}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:20px;padding-bottom:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;color:var(--text);text-decoration:none}
+.brand img{border-radius:8px}
+nav a{margin-left:22px;color:var(--muted);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--text)}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:0 0 16px;letter-spacing:-.01em}
+h2{font-size:28px;margin:0 0 14px}
+h3{margin:0;font-size:20px}
+.lead{font-size:19px;color:var(--muted);margin:0 0 26px}
+.safe{color:var(--safe)}.fine{color:var(--fine)}.exposed{color:var(--exposed)}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;padding-top:32px;padding-bottom:64px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.button{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px}
+.button:hover{background:#3c2f8c}
+.button.secondary{background:var(--card);color:var(--accent);border:1px solid var(--line)}
+.button.secondary:hover{background:var(--accent-soft)}
+.button.disabled{background:var(--line);color:var(--muted)}
+.small{font-size:14px;color:var(--muted);margin:8px 0 0}
+.shot{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(40,30,110,.10);background:#fff}
+.band{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:56px 0}
+.measure{max-width:760px;color:var(--muted);margin:0 0 28px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--bg)}
+.card p{margin:10px 0 0;color:var(--muted);font-size:16px}
+.pill{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px}
+.pill.safe{background:var(--safe-bg)}.pill.fine{background:var(--fine-bg)}.pill.exposed{background:var(--exposed-bg)}
+.split{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center;padding-top:64px;padding-bottom:64px}
+.ticks{list-style:none;padding:0;margin:0}
+.ticks li{padding-left:28px;position:relative;margin:0 0 10px}
+.ticks li:before{content:"";position:absolute;left:4px;top:.55em;width:10px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.pricing{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:860px}
+.plan{border:1px solid var(--line);border-radius:14px;padding:26px;background:var(--bg);display:flex;flex-direction:column;gap:14px}
+.plan.featured{border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accent-soft)}
+.plan .ticks{flex:1}
+.price{font-size:32px;font-weight:700;margin:0}.price span{font-size:16px;font-weight:400;color:var(--muted)}
+.plan .button{text-align:center}
+.enterprise{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:start;padding-top:64px;padding-bottom:64px}
+.eyebrow{display:inline-block;margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+.cards.two{grid-template-columns:1fr 1fr}
+.card h3{font-size:17px}
+.sub{margin:32px 0 10px;font-size:18px}
+.roadmap{margin:0;padding-left:22px;color:var(--muted)}
+.roadmap li{margin:0 0 8px}.roadmap b{color:var(--text)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:999px;margin-left:4px}
+.interest{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;position:sticky;top:20px}
+.interest label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.interest input,.interest select,.interest textarea{font:inherit;font-weight:400;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.interest input:focus,.interest select:focus,.interest textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.interest button{border:0;cursor:pointer;font:inherit;font-weight:600}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{margin:0;padding:10px 12px;border-radius:8px;font-size:15px}
+.note.ok{background:var(--safe-bg);color:var(--safe)}.note.bad{background:var(--exposed-bg);color:var(--exposed)}
+.foot{padding-top:28px;padding-bottom:40px;color:var(--muted);font-size:14px}
+.foot p{margin:4px 0}
+.brand,nav a{white-space:nowrap}
+@media (max-width:860px){.hero,.split,.pricing,.enterprise{grid-template-columns:1fr}.cards,.cards.two{grid-template-columns:1fr}nav a{margin-left:14px}.interest{position:static}}
+@media (max-width:520px){nav a:first-child,nav a:nth-child(2){display:none}}
+
+.trust{padding:22px 0}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.facts p{margin:0;font-size:15px;color:var(--muted)}.facts b{color:var(--text)}
+.why{padding-top:56px;padding-bottom:40px}.timeline{margin:0 0 8px;padding-left:20px;max-width:820px;color:var(--muted)}.timeline li{margin:0 0 10px}.timeline b{color:var(--text)}
+.strong{color:var(--text);font-weight:600;margin-top:8px}.why .cards{margin-top:24px}
+.split.flat{padding-top:0;padding-bottom:0}
+.pro{padding-top:56px;padding-bottom:56px}.pro .pricing{max-width:860px;margin-top:20px}
+.faq{max-width:820px}details{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 18px;margin:0 0 10px}summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin:10px 0 2px}
+.getintro{padding-top:24px}.getgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding-bottom:48px;align-items:start}.getgrid .plan p{margin:0}
+@media (max-width:860px){.facts,.getgrid{grid-template-columns:1fr}}
+</style>
+<!--i18n:head-->
+<link rel="alternate" hreflang="en" href="https://cipherwatch.highbough.org/">
+<link rel="alternate" hreflang="de" href="https://cipherwatch.highbough.org/de/">
+<link rel="alternate" hreflang="fr" href="https://cipherwatch.highbough.org/fr/">
+<link rel="alternate" hreflang="es" href="https://cipherwatch.highbough.org/es/">
+<link rel="alternate" hreflang="it" href="https://cipherwatch.highbough.org/it/">
+<link rel="alternate" hreflang="pt" href="https://cipherwatch.highbough.org/pt/">
+<link rel="alternate" hreflang="nl" href="https://cipherwatch.highbough.org/nl/">
+<link rel="alternate" hreflang="pl" href="https://cipherwatch.highbough.org/pl/">
+<link rel="alternate" hreflang="tr" href="https://cipherwatch.highbough.org/tr/">
+<link rel="alternate" hreflang="ru" href="https://cipherwatch.highbough.org/ru/">
+<link rel="alternate" hreflang="ja" href="https://cipherwatch.highbough.org/ja/">
+<link rel="alternate" hreflang="ko" href="https://cipherwatch.highbough.org/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="https://cipherwatch.highbough.org/zh-hans/" data-hb-self>
+<link rel="alternate" hreflang="zh-Hant" href="https://cipherwatch.highbough.org/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://cipherwatch.highbough.org/">
+<meta property="og:locale" content="zh_CN">
+<style>.hb-lang{position:relative;font:14px/1.3 system-ui,sans-serif;margin-left:8px;flex:none}.hb-lang summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line,#dde2d4);border-radius:8px;color:var(--muted,#475a50);background:transparent;white-space:nowrap}.hb-lang summary::-webkit-details-marker{display:none}.hb-lang summary:hover{color:var(--ink,#10201a)}.hb-lang ul{position:absolute;right:0;top:calc(100% + 6px);z-index:60;margin:0;padding:6px;list-style:none;min-width:10.5em;max-height:70vh;overflow:auto;background:var(--surface,#fff);color:var(--ink,#10201a);border:1px solid var(--line,#dde2d4);border-radius:10px;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}.hb-lang li a{display:block;padding:7px 10px;border-radius:6px;color:inherit;text-decoration:none}.hb-lang li a:hover,.hb-lang li a[aria-current]{background:var(--surface-2,#eef1e8)}.hb-lang li a[aria-current]{font-weight:600}.hb-lang-bar{display:flex;justify-content:flex-end;max-width:860px;margin:0 auto;padding:10px 20px 0}.hb-note{padding:12px 16px;border:1px solid var(--line,#dde2d4);border-radius:10px;margin:2em 0}html:lang(ja){--sans:"Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Meiryo",system-ui,sans-serif}html:lang(ko){--sans:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}html:lang(zh-Hans){--sans:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif}html:lang(zh-Hant){--sans:"Microsoft JhengHei UI","PingFang TC","Noto Sans TC",system-ui,sans-serif}html:lang(ja) :is(body,h1,h2,h3,h4,button,input,select,textarea){font-family:"Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Meiryo",system-ui,sans-serif}html:lang(ko) :is(body,h1,h2,h3,h4,button,input,select,textarea){font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}html:lang(zh-Hans) :is(body,h1,h2,h3,h4,button,input,select,textarea){font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif}html:lang(zh-Hant) :is(body,h1,h2,h3,h4,button,input,select,textarea){font-family:"Microsoft JhengHei UI","PingFang TC","Noto Sans TC",system-ui,sans-serif}html:lang(ja) body,html:lang(zh-Hans) body,html:lang(zh-Hant) body{line-break:strict;word-break:normal}html:lang(de) body{hyphens:auto}</style>
+<script></script>
+<!--/i18n:head-->
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/zh-hans/"><img src="/icon.png" alt="" width="36" height="36">Cipher Watch</a>
+  <nav><a href="/zh-hans/#why">为什么是现在</a><a href="/zh-hans/#pro">Pro</a><a href="/zh-hans/#faq">常见问题</a><a href="/zh-hans/#enterprise">企业与机构</a><a href="/zh-hans/privacy">隐私</a></nav>
+<!--i18n:switch--><details class="hb-lang"><summary aria-label="语言"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></svg><span lang="zh-Hans">简体中文</span></summary><ul><li><a href="/" hreflang="en" lang="en-GB" data-hb-lang="en">English</a></li><li><a href="/de/" hreflang="de" lang="de" data-hb-lang="de">Deutsch</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-hb-lang="fr">Français</a></li><li><a href="/es/" hreflang="es" lang="es" data-hb-lang="es">Español</a></li><li><a href="/it/" hreflang="it" lang="it" data-hb-lang="it">Italiano</a></li><li><a href="/pt/" hreflang="pt" lang="pt" data-hb-lang="pt">Português</a></li><li><a href="/nl/" hreflang="nl" lang="nl" data-hb-lang="nl">Nederlands</a></li><li><a href="/pl/" hreflang="pl" lang="pl" data-hb-lang="pl">Polski</a></li><li><a href="/tr/" hreflang="tr" lang="tr" data-hb-lang="tr">Türkçe</a></li><li><a href="/ru/" hreflang="ru" lang="ru" data-hb-lang="ru">Русский</a></li><li><a href="/ja/" hreflang="ja" lang="ja" data-hb-lang="ja">日本語</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-hb-lang="ko">한국어</a></li><li><a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans" data-hb-lang="zh-hans" aria-current="true">简体中文</a></li><li><a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant" data-hb-lang="zh-hant">繁體中文</a></li></ul></details><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-hb-lang]");if(!a)return;var l=a.getAttribute("data-hb-lang"),d=/(^|\.)highbough\.org$/.test(location.hostname)?";domain=.highbough.org":"";document.cookie="hb_lang="+encodeURIComponent(l)+d+";path=/;max-age=31536000;SameSite=Lax";try{localStorage.setItem("hb_lang",l)}catch(x){}});</script><!--/i18n:switch--></header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>您的加密流量今天可能被记录，日后再被读取。看看哪些应用允许这种情况发生。</h1>
+    <p class="lead">大多数应用仍在使用的密钥交换预计将被量子计算机攻破。<a href="https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/">Google</a> 和 <a href="https://blog.cloudflare.com/post-quantum-roadmap">Cloudflare</a> 计划在 2029 年前停用它；美国政府为自己的系统设定的期限是 <a href="https://blog.cloudflare.com/post-quantum-eo-2026">2030 年</a>。Cipher Watch 会逐个应用地显示，您电脑上哪些已经<b class="safe">抗量子安全</b>，哪些仍可能被<b class="fine">收集</b>。</p>
+    <div class="actions">
+      <a class="button" href="/zh-hans/get">免费检查我的电脑</a>
+      <a class="button secondary" href="/zh-hans/get#mac">下载 Mac 版</a>
+      <a class="button secondary" href="https://apps.microsoft.com/detail/XPFBZ2C60JCQ85?cid=site">从 Microsoft Store 获取</a>
+    </div>
+    <p class="small">免费。无需账户。不解密任何内容，不上传任何内容。</p>
+    <p class="small">版本 {{version}} · Windows 10 和 11，64 位 · 已签名安装程序</p>
+  </div>
+  <img class="shot" src="/overview.webp" width="1100" height="738" alt="Cipher Watch 显示 21 个应用中有 3 个建立了有风险的连接，附三段式条形图和带判定的应用列表">
+</section>
+
+<section class="band trust" aria-label="关于此应用">
+  <div class="wrap facts">
+    <p>由英国注册公司 FBL Consulting Ltd <b>签名</b>。Mac 版应用已通过 Apple 公证。</p>
+    <p><b>无遥测，无账户。</b>检测结果保留在您的电脑上。<a href="/zh-hans/privacy">阅读隐私政策</a>。</p>
+    <p><b>无驱动程序，无 Windows 服务。</b>它只读取握手信息：不解密，也不拦截任何内容。</p>
+  </div>
+</section>
+
+<section class="wrap why" id="why">
+  <h2>也许早已有人留了一份副本。</h2>
+  <p class="measure">加密流量可以被其途经的任何人从网络上复制下来，并想存多久就存多久。标准机构称之为“先收集，后解密”，这正是下面这些期限存在的原因。记录几乎不花成本，唯一缺少的是一台大到足以破解它的量子计算机。</p>
+  <h3 class="sub">这些日期是真实的，而且已经提前了。</h3>
+  <ul class="timeline">
+    <li><b>2026 年 3 月。</b>Google 把 2029 年定为自己迁移到后量子密码学的期限（<a href="https://blog.google/innovation-and-ai/technology/safety-security/cryptography-migration-timeline/">“Quantum frontiers may be closer than they appear”</a>）。Google 研究人员还发表了一项估算：破解 256 位椭圆曲线加密所需的物理量子比特不到 50 万个，约为此前的二十分之一（<a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/">Google Research</a>）。目前还不存在这样的机器。</li>
+    <li><b>2026 年 4 月。</b>Cloudflare 设定了同样的目标：到 2029 年实现“完全后量子（PQ）安全”。它还补充说，IBM Quantum Safe 的 CTO“不能排除针对高价值目标的量子‘登月式攻击’”（<a href="https://blog.cloudflare.com/post-quantum-roadmap">Cloudflare</a>）。</li>
+    <li><b>2026 年 6 月。</b>美国第 14412 号行政命令要求联邦高价值系统在 2030 年 12 月 31 日前迁移到后量子密钥建立（<a href="https://blog.cloudflare.com/post-quantum-eo-2026">摘要</a>）。它约束的是联邦机构，而不是家庭用户。</li>
+    <li><b>2026 年 10 月。</b>NIST 发布了关于淘汰易受量子攻击的密码学的报告终稿（<a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a>）。</li>
+    <li><b>专家看法。</b>全球风险研究所（Global Risk Institute）的专家调查认为，十年内出现能破解密码的量子计算机“相当可能（28-49%）”（<a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">GRI</a>）。</li>
+  </ul>
+  <h3 class="sub">解决办法已经有了。大多数软件还没有启用。</h3>
+  <p class="measure">发往 Cloudflare 的人类流量中，已有超过 65% 使用新的抗量子密钥交换（<a href="https://blog.cloudflare.com/post-quantum-roadmap">Cloudflare，2026 年 4 月</a>）。Windows 自 2026 年年中起支持它，但默认不开启：微软自己的常见问题写着“您必须启用它”（<a href="https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/windows-tls-1-3-and-post-quantum-crypto-faq/4556389">Microsoft</a>）。所以在一台普通电脑上，您的浏览器可能看起来没问题，而其他应用还在排队。</p>
+  <p class="measure strong">目前还没有人破解这种加密。关键在于，您今年发送的内容需要比那一天保密得更久。Cipher Watch 会告诉您哪些内容做不到。</p>
+  <div class="cards">
+    <div class="card"><span class="pill safe">抗量子安全</span><p>混合密钥交换。即使 RSA 和椭圆曲线被攻破，被记录的流量也应保持私密。</p></div>
+    <div class="card"><span class="pill fine">日后可解密</span><p>现在记录它的人，在量子计算机出现后就可以读取。只能抵御当今的计算机。</p></div>
+    <div class="card"><span class="pill exposed">有风险</span><p>使用的加密本身已经薄弱，或一旦 RSA 被攻破，所有已记录的内容都会暴露。</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split flat">
+    <img class="shot" src="/detail.webp" width="1100" height="738" alt="在 Cipher Watch 中打开的一个应用，显示每个连接、判定的理由以及您可以怎么做">
+    <div>
+      <h2>用通俗的理由，而不是行话</h2>
+      <ul class="ticks">
+        <li>在任何列表之前，先给出结论和三段式条形图。</li>
+        <li>打开任一应用，可查看每个连接、判定的理由以及您可以怎么做。</li>
+        <li>显示真实的应用名称和图标，已知时用网站名称代替地址。</li>
+        <li>只读取握手信息：不解密、不拦截、不上传。</li>
+        <li>Windows：无需管理员权限即可启动；只有在您点击 Start watching 时，Windows 才会请求权限。</li>
+        <li>它自身的网络请求只有每日一次的更新检查，以及可以关闭的可选证书探测。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap pro" id="pro">
+  <h2>Pro：变化发生时第一时间知道</h2>
+  <p class="measure">免费版让您看到电脑一分钟内的情况。应用每次更新都会变化，所以 Pro 会持续监视、记住它所看到的内容，并在有新应用开始发送日后可能被读取的流量时告诉您。</p>
+  <div class="pricing">
+    <div class="plan">
+      <h3>免费</h3>
+      <p class="price">£0</p>
+      <ul class="ticks"><li>实时查看您电脑的连接，按应用和按网站显示</li><li>三种判定，都附通俗的理由</li><li>可仅筛选有风险的连接</li><li>示例数据，可先随便看看</li></ul>
+      <a class="button secondary" href="/zh-hans/get">免费下载</a>
+    </div>
+    <div class="plan featured">
+      <h3>Pro</h3>
+      <p class="price">£9.99 <span>一次性购买</span></p>
+      <ul class="ticks"><li><b>跨会话的历史记录：</b>看看自上周以来有什么变化</li><li>应用建立有风险的连接时发出<b>提醒</b></li><li><b>CSV 或 HTML 报告：</b>交给任何要求加密清单的人</li><li>每个网站的<b>证书详情</b></li><li><b>在托盘中运行</b>，并可随 Windows 启动</li></ul>
+      <a class="button" href="/buy">购买 Pro · £9.99</a>
+      <p class="small">通过 Stripe 安全结账。付款后密钥立即显示，可离线使用，适用于您使用的任何电脑。一次付费，无需订阅。</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faq">
+    <h2>常见问题</h2>
+    <details><summary>真的有人破解过加密吗？</summary><p>没有。目前没有人公开破解过 RSA、椭圆曲线或 AES。2026 年改变的，是对破解所需条件的估算，以及最大的公司为此设定的期限。风险在于现在被记录、日后被打开的流量。</p></details>
+<details><summary>谁会费心去记录我的流量？</summary><p>路径上的任何人都可以：网络运营商、被入侵的路由器、某个国家。批量收集成本很低，也不需要特定目标。OpenSSH 10.1 现在会在连接未使用后量子密钥交换时发出警告，理由是“存在先存储、后解密攻击的风险”（<a href="https://www.openssh.org/txt/release-10.1">发布说明，2025 年 10 月</a>）。</p></details>
+<details><summary>我的浏览器不是已经安全了吗？</summary><p>大体上是。所有主流浏览器的最新版本，在网站支持时都会使用抗量子密钥交换（<a href="https://blog.cloudflare.com/pq-2025/">Cloudflare，2025 年</a>）。而您的其他应用（邮件、同步、聊天、更新程序、VPN 客户端，以及任何使用 Windows 自带网络功能的程序）往往不会，而且不查看握手信息就无从得知。这正是 Cipher Watch 所做的事。</p></details>
+<details><summary>AI 会让情况更糟吗？</summary><p>2026 年 1 月，AI 系统在 OpenSSL 的一个版本中发现了十二个缺陷，其中一些自 1998 年就存在（<a href="https://www.schneier.com/blog/archives/2026/02/ai-found-twelve-new-vulnerabilities-in-openssl.html">Schneier</a>）；2026 年 7 月，Anthropic 报告称其 Mythos 模型发现了针对两种加密设计的新数学攻击（<a href="https://www.anthropic.com/news/discovering-cryptographic-weaknesses">Anthropic</a>）。这两项结果都没有破解当今正在使用的加密，但陈旧而薄弱的设置每年的余量都在减少。Cipher Watch 会把它们标为红色。</p></details>
+<details><summary>Cipher Watch 能保护我吗？</summary><p>不能，对任何声称能做到的东西都要保持警惕。它显示哪些应用和服务落在后面，告诉您针对每一个可以做什么，并且（Pro）在出现新的情况时提醒您。它不解密任何内容，不拦截任何内容，也不上传任何内容。“抗量子安全”的判定同样不代表没有元数据泄露或恶意软件。</p></details>
+<details><summary>对于不是抗量子安全的应用，我可以怎么做？</summary><p>更新它；在 Windows 上，开启抗量子密钥交换（只有一个设置，默认关闭：<a href="https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/windows-tls-1-3-and-post-quantum-crypto-faq/4556389">Microsoft 的说明</a>）；对于您付费的服务，询问他们何时会支持。对于企业，导出的报告是一份起步清单，可用于英国、欧盟和美国指南要求各机构建立的加密清单。</p></details>
+  </div>
+</section>
+
+<section class="wrap enterprise" id="enterprise">
+  <div>
+    <p class="eyebrow">抢先体验</p>
+    <h2>面向企业与机构的 Cipher Watch</h2>
+    <p class="measure">桌面应用回答的是一台电脑的问题。企业与机构版回答的是整个设备群的问题：贵机构哪里仍在使用 RSA 和传统密钥交换，应该先修复什么？它面向规划后量子迁移或准备审计的 IT 和安全团队，设计目标是一个下午就能运行起来，并且让不懂密码学的人也能看懂。</p>
+    <div class="cards two">
+      <div class="card"><h3>统一的清单</h3><p>笔记本电脑、服务器和网络上的采集器，把握手元数据发送到您自己托管的一台服务器。服务器将它们汇总成按应用、设备、服务器和团队划分的视图，每个视图都使用与桌面应用相同的三种判定。</p></div>
+      <div class="card"><h3>先修复什么</h3><p>有风险的连接按其影响的设备数量和流量大小排序，您自己的服务与第三方服务分开列出，因为只有您自己的服务才能直接修复。</p></div>
+      <div class="card"><h3>进展的证明</h3><p>每种判定随时间变化的趋势，可以显示迁移正在推进；CSV 和 HTML 格式的清单报告，可以为审计人员对比两个日期。</p></div>
+      <div class="card"><h3>您的数据仍属于您</h3><p>自行托管。只涉及元数据：不解密任何内容，不存储任何载荷，检测结果对应的是设备而不是个人。采集器只向外连接，连接到您自己的服务器。</p></div>
+    </div>
+    <h3 class="sub">路线图</h3>
+    <ol class="roadmap">
+      <li><b>Windows 设备群</b>：通过 Intune、组策略或任何 RMM 部署的终端代理，以及中央服务器和控制台，并支持导出 CSV。<span class="tag">开发中</span></li>
+      <li><b>网络视图</b>：部署在镜像端口或分路器上的 Linux 网络传感器，还能看到未受管理的设备，并提供趋势和提醒。</li>
+      <li><b>服务器与云</b>：Linux 工作负载代理、AWS 和 Google Cloud 流量镜像，以及针对负载均衡器和网关设置的只读扫描器。</li>
+      <li><b>适配企业</b>：单点登录、角色、审计日志、PDF 报告，以及 Kubernetes 和 macOS 代理。</li>
+    </ol>
+    <p class="small">按设备按年计价，小型设备群有免费档。不通过 Microsoft Store 销售。</p>
+  </div>
+  <form class="interest" method="post" action="/interest">
+    
+    <h3>加入抢先体验</h3>
+    <p class="small">告诉我们您的机构情况，每个阶段就绪时我们会与您联系。</p>
+    <label>工作邮箱<input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+    <label>机构名称<input type="text" name="organisation" maxlength="200" autocomplete="organization"></label>
+    <label>大约有多少台设备？<select name="devices"><option value="">请选择</option><option>少于 50</option><option>50 至 500</option><option>500 至 5,000</option><option>超过 5,000</option></select></label>
+    <label>还有什么要补充的吗？<textarea name="note" rows="3" maxlength="2000" placeholder="例如：审计日期、云服务提供商，或您最先需要的阶段"></textarea></label>
+    <label class="trap" aria-hidden="true">网站<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="button" type="submit">登记意向</button>
+    <p class="small">我们仅使用这些信息就面向企业与机构的 Cipher Watch 与您联系，并会应您的要求删除。</p>
+  </form>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>Cipher Watch 由 Highbough（FBL Consulting Ltd，公司编号 12924799，英国英格兰）制作。</p>
+  <p><a href="/zh-hans/privacy">隐私政策</a> · <!--email_off--><a href="mailto:support@highbough.org">支持：support@highbough.org</a><!--/email_off--></p>
+</footer>
+</body>
+</html>

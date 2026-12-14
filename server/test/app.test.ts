@@ -125,6 +125,18 @@ test('support lookup needs the admin token', async () => {
   });
 });
 
+test('translated pages are served with the version filled in', async () => {
+  await withServer(async (base) => {
+    for (const [path, lang] of [['/de/', 'de'], ['/ja/get', 'ja'], ['/zh-hant/privacy', 'zh-Hant']] as const) {
+      const r = await fetch(`${base}${path}`);
+      assert.equal(r.status, 200, path);
+      const text = await r.text();
+      assert.match(text, new RegExp(`<html[^>]*lang="${lang}"`), path);
+      assert.ok(!text.includes('{{version}}'), path);
+    }
+  });
+});
+
 test('product page, download redirect and images', async () => {
   await withServer(async (base) => {
     const home = await fetch(`${base}/`);

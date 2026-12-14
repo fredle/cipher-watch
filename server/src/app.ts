@@ -3,7 +3,7 @@ import { randomInt, timingSafeEqual } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import { dayOf, signLicence } from './licence.ts';
 import { verifyStripeSignature } from './stripe.ts';
-import { LATEST_INSTALLER, MAC_INSTALLER, downloadPage, loadAssets, productPage, robotsTxt, sitemapXml } from './site.ts';
+import { LATEST_INSTALLER, MAC_INSTALLER, downloadPage, loadAssets, loadLocalPages, loadSitemap, productPage, robotsTxt, sitemapXml } from './site.ts';
 import { privacyPage } from './privacy.ts';
 import type { Store } from './store.ts';
 import { Analytics } from './analytics.ts';
@@ -42,6 +42,8 @@ const MAX_BODY = 512 * 1024;
 // All routes. Kept apart from main.ts so tests can call it without a socket.
 export function makeHandler(cfg: Config) {
   const assets = loadAssets();
+  const localPages = loadLocalPages(() => cfg.latestVersion?.() ?? '');
+  const sitemap = loadSitemap();
   const analytics = cfg.analytics ?? new Analytics(':memory:', { app: 'cipher-watch', metrics: CIPHER_WATCH_METRICS });
   analytics.gauge('licences_total', () => cfg.store.licenceCount());
   analytics.gauge('interest_total', () => cfg.store.allInterestCount());
@@ -51,6 +53,18 @@ export function makeHandler(cfg: Config) {
     if (analytics.serve(req, res, cfg.analyticsToken)) return;
     const url = new URL(req.url ?? '/', 'http://localhost');
     const path = url.pathname;
+
+    // The static pages in 14 languages. English with ?interest= (the form's answer) is the live render below.
+    // English is also live-rendered when the Store link or Pro sale is not configured (tests, local runs): the
+    // snapshot has both switched on.
+    const snapshotLive = !!cfg.storeUrl && !!cfg.paymentLinkUrl;
+    const englishLive = (path === '/' || path === '/get') && !snapshotLive;
+    const local = req.method === 'GET' && !(path === '/' && url.searchParams.has('interest')) && !englishLive ? localPages.get(path) : undefined;
+    if (local) {
+      if (local.kind === 'product') count('product_views');
+      else if (local.kind === 'get') count('download_page_views');
+      return page(res, local.render());
+    }
 
     if (req.method === 'GET' && path === '/') {
       count('product_views');
@@ -80,7 +94,7 @@ export function makeHandler(cfg: Config) {
 
     if (req.method === 'GET' && path === '/sitemap.xml') {
       res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' });
-      return void res.end(sitemapXml());
+      return void res.end(sitemap ?? sitemapXml());
     }
 
     if (req.method === 'GET' && path === '/robots.txt') {
@@ -235,7 +249,7 @@ function page(res: ServerResponse, body: string): void {
     'referrer-policy': 'strict-origin-when-cross-origin',
     'x-content-type-options': 'nosniff',
     'content-security-policy':
-      "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+      "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
   });
   res.end(body);
 }
