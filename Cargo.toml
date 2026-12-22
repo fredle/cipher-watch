@@ -1,11 +1,11 @@
 [package]
 name = "cipher_watch"
-version = "0.1.6"
+version = "0.1.7"
 edition = "2024"
 description = "See which apps on your PC still use encryption that RSA-breaking attacks could read."
 
 [dependencies]
-eframe = { version = "0.36.2", default-features = false, features = ["glow", "default_fonts", "accesskit"] }
+eframe = { version = "0.36.2", default-features = false, features = ["glow", "default_fonts", "accesskit", "links"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
