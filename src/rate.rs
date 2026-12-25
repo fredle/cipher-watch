@@ -133,14 +133,18 @@ impl RatePrompt {
     }
 }
 
-/// Opens `target` (a Store link) without a console window.
+/// Opens `target` (a Store link) through the shell.
+/// Not through explorer.exe: that reads the `?` and `=` of the address as its
+/// own arguments and opens the Documents folder instead.
 fn open(target: &str) {
-    use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    let _ = std::process::Command::new("explorer.exe")
-        .arg(target)
-        .creation_flags(CREATE_NO_WINDOW)
-        .spawn();
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    let (verb, target) = (wide("open"), wide(target));
+    // SAFETY: both strings are NUL-terminated and outlive the call.
+    unsafe {
+        ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), target.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL);
+    }
 }
 
 /// The three pieces of the line.
