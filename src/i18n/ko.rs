@@ -239,7 +239,7 @@ pub static KO: Strings = Strings {
     e_live_windows: "실시간 트래픽 감시는 Windows에서만 사용할 수 있습니다.",
     e_start_failed: "Cipher Watch가 감시를 시작하지 못했습니다({e}).",
     e_no_own_exe: "Cipher Watch가 다시 시작하는 데 필요한 자신의 프로그램 파일을 찾지 못했습니다.",
-    e_declined: "Windows가 Cipher Watch에 권한을 주지 않아 아직 연결을 감시할 수 없습니다. ‘감시 시작’을 다시 선택하고 ‘예’를 눌러 계속하세요.",
+    e_declined: "Windows가 Cipher Watch에 권한을 주지 않아 아직 연결을 감시할 수 없습니다.",
     e_relaunch: "Windows가 Cipher Watch를 관리자 권한으로 다시 시작하지 못했습니다(오류 {e}).",
     e_report_save: "보고서를 {dir}에 저장할 수 없습니다: {e}.",
     le_empty: "먼저 라이선스 키를 붙여넣으세요.",

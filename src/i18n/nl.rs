@@ -239,7 +239,7 @@ pub static NL: Strings = Strings {
     e_live_windows: "Live verkeer bewaken is alleen beschikbaar op Windows.",
     e_start_failed: "Cipher Watch kon het bewaken niet starten ({e}).",
     e_no_own_exe: "Cipher Watch kon zijn eigen programmabestand niet vinden om opnieuw te starten.",
-    e_declined: "Windows gaf Cipher Watch geen toestemming, dus het kan verbindingen nog niet bewaken. Kies opnieuw ‘Bewaken starten’ en antwoord Ja om door te gaan.",
+    e_declined: "Windows gaf Cipher Watch geen toestemming, dus het kan verbindingen nog niet bewaken.",
     e_relaunch: "Windows kon Cipher Watch niet met beheerdersrechten opnieuw starten (fout {e}).",
     e_report_save: "Het rapport kon niet worden opgeslagen in {dir}: {e}.",
     le_empty: "Plak eerst uw licentiesleutel.",

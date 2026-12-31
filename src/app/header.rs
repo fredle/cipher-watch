@@ -39,7 +39,7 @@ impl App {
             _ => o.detail.clone(),
         };
         let source = if self.is_demo() { t.note_sample } else { t.note_live };
-        match &self.watch {
+        let mut copy = match &self.watch {
             Watch::Idle if !has_data => Copy {
                 status: Status::Idle,
                 status_text: t.st_not_watching_yet,
@@ -139,7 +139,17 @@ impl App {
                 problem: false,
                 enabled: true,
             },
+        };
+        if self.sample_showing() {
+            copy.button = (t.b_start, Icon::Play);
         }
+        copy
+    }
+
+    /// The label of the header's one button.
+    #[cfg(test)]
+    pub(super) fn header_button(&self) -> &'static str {
+        self.header_copy().button.0
     }
 
     pub(super) fn header(&mut self, ui: &mut egui::Ui) {

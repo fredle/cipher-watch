@@ -239,7 +239,7 @@ pub static IT: Strings = Strings {
     e_live_windows: "Il monitoraggio del traffico live è disponibile solo su Windows.",
     e_start_failed: "Cipher Watch non è riuscito ad avviare il monitoraggio ({e}).",
     e_no_own_exe: "Cipher Watch non ha trovato il proprio file di programma per riavviarsi.",
-    e_declined: "Windows non ha dato l’autorizzazione a Cipher Watch, quindi non può ancora monitorare le connessioni. Scegli di nuovo «Avvia il monitoraggio» e rispondi Sì per continuare.",
+    e_declined: "Windows non ha dato l’autorizzazione a Cipher Watch, quindi non può ancora monitorare le connessioni.",
     e_relaunch: "Windows non è riuscito a riavviare Cipher Watch con i diritti di amministratore (errore {e}).",
     e_report_save: "Impossibile salvare il rapporto in {dir}: {e}.",
     le_empty: "Incolla prima la tua chiave di licenza.",

@@ -239,7 +239,7 @@ pub static FR: Strings = Strings {
     e_live_windows: "La surveillance du trafic en direct n’est disponible que sous Windows.",
     e_start_failed: "Cipher Watch n’a pas pu démarrer la surveillance ({e}).",
     e_no_own_exe: "Cipher Watch n’a pas trouvé son propre fichier programme pour se relancer.",
-    e_declined: "Windows n’a pas accordé l’autorisation à Cipher Watch, qui ne peut donc pas encore surveiller les connexions. Choisissez de nouveau « Lancer la surveillance » et répondez Oui pour continuer.",
+    e_declined: "Windows n’a pas accordé l’autorisation à Cipher Watch, qui ne peut donc pas encore surveiller les connexions.",
     e_relaunch: "Windows n’a pas pu relancer Cipher Watch avec les droits d’administrateur (erreur {e}).",
     e_report_save: "Le rapport n’a pas pu être enregistré dans {dir} : {e}.",
     le_empty: "Collez d’abord votre clé de licence.",

@@ -239,7 +239,7 @@ pub static TR: Strings = Strings {
     e_live_windows: "Canlı trafik izleme yalnızca Windows'ta kullanılabilir.",
     e_start_failed: "Cipher Watch izlemeyi başlatamadı ({e}).",
     e_no_own_exe: "Cipher Watch, yeniden başlatmak için kendi program dosyasını bulamadı.",
-    e_declined: "Windows, Cipher Watch'a izin vermedi, bu yüzden henüz bağlantıları izleyemiyor. Devam etmek için yeniden “İzlemeyi başlat”ı seçin ve Evet yanıtını verin.",
+    e_declined: "Windows, Cipher Watch'a izin vermedi, bu yüzden henüz bağlantıları izleyemiyor.",
     e_relaunch: "Windows, Cipher Watch'ı yönetici haklarıyla yeniden başlatamadı (hata {e}).",
     e_report_save: "Rapor {dir} konumuna kaydedilemedi: {e}.",
     le_empty: "Önce lisans anahtarınızı yapıştırın.",

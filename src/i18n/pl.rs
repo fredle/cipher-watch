@@ -239,7 +239,7 @@ pub static PL: Strings = Strings {
     e_live_windows: "Obserwacja ruchu na żywo jest dostępna tylko w systemie Windows.",
     e_start_failed: "Cipher Watch nie mógł rozpocząć obserwacji ({e}).",
     e_no_own_exe: "Cipher Watch nie znalazł własnego pliku programu, aby uruchomić się ponownie.",
-    e_declined: "System Windows nie udzielił Cipher Watch zgody, więc nie może on jeszcze obserwować połączeń. Wybierz ponownie „Rozpocznij obserwację” i odpowiedz Tak, aby kontynuować.",
+    e_declined: "System Windows nie udzielił Cipher Watch zgody, więc nie może on jeszcze obserwować połączeń.",
     e_relaunch: "System Windows nie mógł ponownie uruchomić Cipher Watch z uprawnieniami administratora (błąd {e}).",
     e_report_save: "Nie udało się zapisać raportu w {dir}: {e}.",
     le_empty: "Najpierw wklej klucz licencyjny.",

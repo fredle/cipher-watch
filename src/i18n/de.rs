@@ -239,7 +239,7 @@ pub static DE: Strings = Strings {
     e_live_windows: "Live-Überwachung ist nur unter Windows verfügbar.",
     e_start_failed: "Cipher Watch konnte die Überwachung nicht starten ({e}).",
     e_no_own_exe: "Cipher Watch hat seine eigene Programmdatei für den Neustart nicht gefunden.",
-    e_declined: "Windows hat Cipher Watch keine Berechtigung erteilt, daher kann es Verbindungen noch nicht überwachen. Wählen Sie erneut „Überwachung starten“ und antworten Sie mit Ja.",
+    e_declined: "Windows hat Cipher Watch keine Berechtigung erteilt, daher kann es Verbindungen noch nicht überwachen.",
     e_relaunch: "Windows konnte Cipher Watch nicht mit Administratorrechten neu starten (Fehler {e}).",
     e_report_save: "Der Bericht konnte nicht in {dir} gespeichert werden: {e}.",
     le_empty: "Fügen Sie zuerst Ihren Lizenzschlüssel ein.",

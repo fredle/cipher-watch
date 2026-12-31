@@ -239,7 +239,7 @@ pub static ZH_HANT: Strings = Strings {
     e_live_windows: "即時流量監看僅適用於 Windows。",
     e_start_failed: "Cipher Watch 無法開始監看（{e}）。",
     e_no_own_exe: "Cipher Watch 找不到自己的程式檔案，無法重新啟動。",
-    e_declined: "Windows 沒有授予 Cipher Watch 權限，因此它暫時無法監看連線。請再次選擇「開始監看」並回答「是」以繼續。",
+    e_declined: "Windows 沒有授予 Cipher Watch 權限，因此它暫時無法監看連線。",
     e_relaunch: "Windows 無法以系統管理員權限重新啟動 Cipher Watch（錯誤 {e}）。",
     e_report_save: "無法將報告儲存到 {dir}：{e}。",
     le_empty: "請先貼上您的授權金鑰。",

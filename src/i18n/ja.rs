@@ -239,7 +239,7 @@ pub static JA: Strings = Strings {
     e_live_windows: "ライブ通信の監視は Windows でのみ利用できます。",
     e_start_failed: "Cipher Watch は監視を開始できませんでした ({e})。",
     e_no_own_exe: "Cipher Watch は再起動のための自身のプログラムファイルを見つけられませんでした。",
-    e_declined: "Windows が Cipher Watch に許可を与えなかったため、まだ接続を監視できません。もう一度「監視を開始」を選び、「はい」を選択して続行してください。",
+    e_declined: "Windows が Cipher Watch に許可を与えなかったため、まだ接続を監視できません。",
     e_relaunch: "Windows は Cipher Watch を管理者権限で再起動できませんでした (エラー {e})。",
     e_report_save: "レポートを {dir} に保存できませんでした：{e}。",
     le_empty: "先にライセンスキーを貼り付けてください。",

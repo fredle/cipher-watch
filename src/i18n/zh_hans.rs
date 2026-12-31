@@ -239,7 +239,7 @@ pub static ZH_HANS: Strings = Strings {
     e_live_windows: "实时流量监视仅适用于 Windows。",
     e_start_failed: "Cipher Watch 无法开始监视（{e}）。",
     e_no_own_exe: "Cipher Watch 找不到自己的程序文件，无法重新启动。",
-    e_declined: "Windows 没有授予 Cipher Watch 权限，因此它暂时无法监视连接。请再次选择“开始监视”并回答“是”以继续。",
+    e_declined: "Windows 没有授予 Cipher Watch 权限，因此它暂时无法监视连接。",
     e_relaunch: "Windows 无法以管理员权限重新启动 Cipher Watch（错误 {e}）。",
     e_report_save: "无法将报告保存到 {dir}：{e}。",
     le_empty: "请先粘贴您的许可证密钥。",

@@ -493,6 +493,41 @@ impl App {
         }
     }
 
+    /// Sample data is on screen: the header's button and the tray's offer
+    /// real watching instead of pausing the sample.
+    fn sample_showing(&self) -> bool {
+        self.is_demo() && matches!(self.watch, Watch::Running(_) | Watch::Paused)
+    }
+
+    /// Drops everything the sample put on screen, so real watching starts
+    /// clean (with Pro's saved history, if there is any).
+    fn leave_sample(&mut self) {
+        self.source = None;
+        self.source_kind = None;
+        self.watch = Watch::Idle;
+        // Whatever the sample had still queued goes with the old channel.
+        (self.tx, self.rx) = channel();
+        self.store = Store::new();
+        if self.shots.is_none() && self.allows(Feature::History) {
+            let _ = self.store.load(&history_path());
+        }
+        self.meta.clear();
+        self.icons.clear();
+        self.probe_pending.clear();
+        self.probes.clear();
+        self.alerted.clear();
+        self.motion.clear();
+        self.query.clear();
+        self.selected = None;
+        self.focus_row = None;
+        self.detail = None;
+        self.share = None;
+        self.toast = None;
+        self.history_dirty = false;
+        self.last_event = f64::NEG_INFINITY;
+        self.rebuild(0.0, false);
+    }
+
     fn pause(&mut self) {
         self.source = None;
         self.watch = Watch::Paused;
@@ -500,6 +535,11 @@ impl App {
 
     /// The header's one button.
     fn primary_pressed(&mut self, ctx: &egui::Context) {
+        if self.sample_showing() {
+            self.leave_sample();
+            self.start(ctx, SourceKind::Live);
+            return;
+        }
         match &self.watch {
             Watch::Running(_) => self.pause(),
             Watch::Elevating => {}
@@ -695,7 +735,8 @@ impl App {
     }
 
     fn save_history(&mut self) {
-        if self.shots.is_none() && self.history_dirty && self.allows(Feature::History) {
+        // Sample findings never go into the user's history.
+        if self.shots.is_none() && !self.is_demo() && self.history_dirty && self.allows(Feature::History) {
             let _ = self.store.save(&history_path());
             self.history_dirty = false;
             self.save_clock = Instant::now();
@@ -901,7 +942,8 @@ impl App {
             }
         }
         if let Some(tray) = &self.tray {
-            let watching = matches!(self.watch, Watch::Running(_));
+            // With sample data up, the menu says "Start watching".
+            let watching = matches!(self.watch, Watch::Running(_)) && !self.is_demo();
             let t = s();
             let tip = match &self.watch {
                 Watch::Running(_) if self.is_demo() => t.tip_sample,
@@ -1037,5 +1079,33 @@ impl eframe::App for App {
         self.save_history();
         // The tray icon goes before the process does, not after.
         self.tray = None;
+    }
+}
+
+#[cfg(test)]
+mod sample_tests {
+    use super::*;
+
+    /// With sample data up the button is "Start watching", and taking it
+    /// leaves no sample row behind. (Live capture itself is not started:
+    /// it would raise Windows' permission prompt.)
+    #[test]
+    fn sample_data_offers_real_watching_and_clears_away() {
+        let ctx = egui::Context::default();
+        let args = ["--shots".to_owned(), "unused".to_owned()];
+        let mut app = App::new(&args, &ctx, None, false);
+        app.show_scene(&ctx, 0);
+        app.source_kind = Some(SourceKind::Demo);
+        app.rebuild(0.0, false);
+        assert!(!app.snap.app_rows.is_empty());
+        for watch in [Watch::Running(CaptureState::Watching), Watch::Paused] {
+            app.watch = watch;
+            assert!(app.sample_showing());
+            assert_eq!(app.header_button(), s().b_start);
+        }
+        app.leave_sample();
+        assert!(app.snap.app_rows.is_empty());
+        assert!(!app.is_demo());
+        assert_eq!(app.watch, Watch::Idle);
     }
 }
