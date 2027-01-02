@@ -516,12 +516,20 @@ pub fn write_reports(dir: &Path, records: &[&Record], overview: &Overview, now_m
     Ok(html_path)
 }
 
+/// Explorer by its full path: a bare name is looked for in the app's own
+/// folder first, where a planted explorer.exe would run.
+#[cfg(windows)]
+fn explorer_path() -> std::path::PathBuf {
+    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+    std::path::Path::new(&root).join("explorer.exe")
+}
+
 /// Opens the folder holding `path` with the file selected (Windows), or the
 /// folder (elsewhere).
 pub fn reveal(path: &Path) {
     #[cfg(windows)]
     {
-        let _ = std::process::Command::new("explorer").arg(format!("/select,{}", path.display())).spawn();
+        let _ = std::process::Command::new(explorer_path()).arg(format!("/select,{}", path.display())).spawn();
     }
     #[cfg(not(windows))]
     {

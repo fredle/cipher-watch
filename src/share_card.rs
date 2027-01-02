@@ -31,6 +31,12 @@ pub const SITE: &str = "cipherwatch.highbough.org";
 const SHOWN_NAMES: usize = 4;
 /// Longest app name drawn, in characters.
 const NAME_CHARS: usize = 28;
+/// Tile height, first name and name spacing when names are listed, in design
+/// units: the "+N more" line under the last name must end inside the tile.
+const NAMED_TILE_H: f32 = 330.0;
+const NAMES_Y: f32 = 160.0;
+const NAME_PITCH: f32 = 30.0;
+const NAME_SIZE: f32 = 25.0;
 
 /// Everything the card says. Index 0 is quantum safe, 1 harvestable, 2
 /// exposed (apps, by their worst rated connection).
@@ -97,7 +103,7 @@ impl Card {
             (t.leg_exposed, p.error, p.error_soft),
         ];
         let (tile_w, gap) = (344.0, 24.0);
-        let tile_h = if with_names { 318.0 } else { 240.0 };
+        let tile_h = if with_names { NAMED_TILE_H } else { 240.0 };
         for (i, (label, strong, soft)) in tiles.into_iter().enumerate() {
             let x = 60.0 + i as f32 * (tile_w + gap);
             let tile = Rect::from_min_size(at(x, top), vec2(u(tile_w), u(tile_h)));
@@ -117,16 +123,16 @@ impl Card {
                     let g = theme::truncated(
                         painter,
                         name,
-                        egui::FontId::new(u(25.0), egui::FontFamily::Proportional),
+                        egui::FontId::new(u(NAME_SIZE), egui::FontFamily::Proportional),
                         p.text,
                         u(tile_w - 56.0),
                     );
-                    painter.galley(tile.min + vec2(u(28.0), u(164.0 + row as f32 * 31.0)), g, p.text);
+                    painter.galley(tile.min + vec2(u(28.0), u(NAMES_Y + row as f32 * NAME_PITCH)), g, p.text);
                 }
                 if shown.len() > SHOWN_NAMES {
                     let more = fill(t.sc_more, &[("n", &(shown.len() - SHOWN_NAMES).to_string())]);
-                    let g = painter.layout_no_wrap(more, egui::FontId::new(u(25.0), egui::FontFamily::Proportional), p.muted);
-                    painter.galley(tile.min + vec2(u(28.0), u(164.0 + SHOWN_NAMES as f32 * 31.0)), g, p.muted);
+                    let g = painter.layout_no_wrap(more, egui::FontId::new(u(NAME_SIZE), egui::FontFamily::Proportional), p.muted);
+                    painter.galley(tile.min + vec2(u(28.0), u(NAMES_Y + SHOWN_NAMES as f32 * NAME_PITCH)), g, p.muted);
                 }
             }
         }
@@ -209,6 +215,23 @@ mod tests {
         let long = "x".repeat(60);
         assert_eq!(clean_name(&long).chars().count(), NAME_CHARS);
         assert!(clean_name(&long).ends_with('\u{2026}'));
+    }
+
+    #[test]
+    fn the_more_line_ends_inside_its_tile_in_every_language() {
+        for &lang in crate::i18n::Lang::ALL.iter() {
+            let ctx = egui::Context::default();
+            theme::install_fonts(&ctx, &[lang]);
+            let mut height = 0.0;
+            let mut out = ctx.run_ui(Default::default(), |ui| {
+                let more = fill(lang.strings().sc_more, &[("n", "11")]);
+                let font = egui::FontId::new(NAME_SIZE, egui::FontFamily::Proportional);
+                height = ui.painter().layout_no_wrap(more, font, egui::Color32::BLACK).size().y;
+            });
+            out.textures_delta.clear();
+            let bottom = NAMES_Y + SHOWN_NAMES as f32 * NAME_PITCH + height;
+            assert!(height > 0.0 && bottom + 4.0 <= NAMED_TILE_H, "{}: {bottom}", lang.code());
+        }
     }
 
     #[test]
